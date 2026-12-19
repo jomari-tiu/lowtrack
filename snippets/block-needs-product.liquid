@@ -1,0 +1,23 @@
+{% doc %}
+  Editor-only hint for product blocks placed where there's no product
+  (e.g. a product block dropped into a homepage section). Customers never see it:
+  callers only render it when request.design_mode is true.
+
+  @param {object} block - The block showing the hint (for its name and editor attributes)
+
+  @example
+  {% render 'block-needs-product', block: block %}
+{% enddoc %}
+
+<p class="block-needs-product" {{ block.shopify_attributes }}>
+  {{ 'products.block_needs_product' | t }}
+</p>
+
+{% stylesheet %}
+  .block-needs-product {
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--color-border);
+    color: var(--color-muted);
+    font-size: 0.85rem;
+  }
+{% endstylesheet %}

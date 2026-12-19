@@ -1,0 +1,62 @@
+{% doc %}
+  Status label shown instead of the add-to-cart button when a variant can't be
+  bought. It's text with role="status", not a button: there's nothing to click.
+
+  @param {string} [message_key] - Translation key for the text, defaults to 'products.sold_out'
+  @param {boolean} [show_note] - Show the "check back soon" line under it
+
+  @example
+  {% render 'sold-out-label', show_note: true %}
+  {% render 'sold-out-label', message_key: 'products.unavailable' %}
+{% enddoc %}
+
+{% assign key = message_key | default: 'products.sold_out' %}
+
+<div class="sold-out-label" role="status">
+  <span class="sold-out-label__mark" aria-hidden="true"></span>
+  <span class="sold-out-label__text">{{ key | t }}</span>
+  {% if show_note %}
+    <span class="sold-out-label__note muted">{{ 'products.sold_out_note' | t }}</span>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .sold-out-label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    padding: 1rem 0;
+    border-block: 1px solid var(--color-foreground);
+  }
+
+  /* A crossed-out square, like a scratched entry on a heat sheet */
+  .sold-out-label__mark {
+    position: relative;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 1.5px solid var(--color-sale);
+  }
+
+  .sold-out-label__mark::after {
+    content: '';
+    position: absolute;
+    inset: 50% -2px auto;
+    height: 1.5px;
+    background-color: var(--color-sale);
+    transform: rotate(-45deg);
+  }
+
+  .sold-out-label__text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .sold-out-label__note {
+    grid-column: 2;
+    font-size: 0.85rem;
+  }
+{% endstylesheet %}

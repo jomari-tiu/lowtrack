@@ -1,0 +1,55 @@
+{% doc %}
+  Email signup form. Shopify's built-in 'customer' form creates a customer
+  with marketing consent; no app or backend needed.
+
+  @param {string} form_id - A unique id, needed when the form appears twice on a page
+
+  @example
+  {% render 'newsletter-form', form_id: 'FooterNewsletter' %}
+{% enddoc %}
+
+{% form 'customer', id: form_id, class: 'newsletter-form' %}
+  <input type="hidden" name="contact[tags]" value="newsletter">
+
+  {% if form.posted_successfully? %}
+    <p class="newsletter-form__success" role="status">{{ 'newsletter.success' | t }}</p>
+  {% else %}
+    <div class="newsletter-form__row">
+      <label class="visually-hidden" for="{{ form_id }}-email">{{ 'newsletter.email' | t }}</label>
+      <input
+        id="{{ form_id }}-email"
+        class="field"
+        type="email"
+        name="contact[email]"
+        placeholder="{{ 'newsletter.email' | t }}"
+        autocomplete="email"
+        required
+      >
+      <button class="button" type="submit">{{ 'newsletter.subscribe' | t }}</button>
+    </div>
+    {% if form.errors %}
+      <p class="newsletter-form__error">{{ form.errors | default_errors }}</p>
+    {% endif %}
+  {% endif %}
+{% endform %}
+
+{% stylesheet %}
+  .newsletter-form__row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .newsletter-form__row .field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .newsletter-form__success {
+    font-weight: 600;
+  }
+
+  .newsletter-form__error {
+    margin-top: 0.5rem;
+    color: var(--color-sale);
+  }
+{% endstylesheet %}

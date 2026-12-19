@@ -1,0 +1,57 @@
+{% doc %}
+  A link styled as the theme's button (accent fill or outline), with the sliding arrow.
+
+  @example
+  {% content_for 'block', type: 'button', id: 'button' %}
+{% enddoc %}
+
+{% if block.settings.label != blank %}
+  <a
+    class="button button-block{% if block.settings.style == 'secondary' %} button--secondary{% endif %}"
+    href="{{ block.settings.link | default: routes.all_products_collection_url }}"
+    data-reveal
+    {{ block.shopify_attributes }}
+  >
+    {{ block.settings.label | escape }}
+    <span class="button__arrow" aria-hidden="true">&rarr;</span>
+  </a>
+{% endif %}
+
+{% stylesheet %}
+  /* Buttons size to their label, even inside a stretched column */
+  .button-block {
+    align-self: flex-start;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Shop the lineup"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "info": "Defaults to all products"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "primary", "label": "Filled" },
+        { "value": "secondary", "label": "Outline" }
+      ],
+      "default": "primary"
+    }
+  ],
+  "presets": [{ "name": "Button", "category": "Links" }]
+}
+{% endschema %}

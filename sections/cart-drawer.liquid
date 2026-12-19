@@ -1,0 +1,598 @@
+{% comment %}
+  Cart drawer: a slide-out cart that's on every page (rendered once in layout/theme.liquid).
+
+  How it works (the Cart AJAX API):
+  - "Add to cart" forms are intercepted and sent to /cart/add.js with fetch.
+  - The + / − / remove buttons call /cart/change.js.
+  - Both requests ask for `sections: 'cart-drawer'`: Shopify returns THIS section, rendered with
+    the updated cart, in the same response (bundled section rendering). JS swaps it in,
+    so all the HTML still comes from Liquid. No duplicate templates in JavaScript.
+  - Without JS everything still works: forms post to /cart and the header link opens /cart.
+{% endcomment %}
+
+<cart-drawer
+  data-add-url="{{ routes.cart_add_url }}"
+  data-change-url="{{ routes.cart_change_url }}"
+>
+  <dialog class="cart-drawer" aria-labelledby="CartDrawerTitle" scroll-lock>
+    {% # Only this part is replaced after each cart change. Its data-* attributes carry the new count to the header. %}
+    <div
+      class="cart-drawer__body"
+      data-cart-drawer-body
+      data-item-count="{{ cart.item_count }}"
+      data-count-label="{{ 'header.cart_count' | t: count: cart.item_count }}"
+    >
+      <div class="cart-drawer__top">
+        <h2 id="CartDrawerTitle" class="cart-drawer__title">
+          {{ 'cart.drawer_title' | t }}
+          <span class="cart-drawer__count">{{ cart.item_count }}</span>
+        </h2>
+        <button class="cart-drawer__close eyebrow" type="button" data-cart-close>
+          {{ 'search.close' | t }}
+        </button>
+      </div>
+
+      {% if cart.item_count == 0 %}
+        <div class="cart-drawer__empty">
+          <p class="cart-drawer__empty-heading">{{ 'cart.drawer_empty_heading' | t }}</p>
+          <p class="muted">{{ 'cart.empty' | t }}</p>
+          <a class="button" href="{{ routes.all_products_collection_url }}">
+            {{ 'cart.continue_shopping' | t }}
+            <span class="button__arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      {% else %}
+        <ul class="cart-drawer__items" role="list">
+          {% for item in cart.items %}
+            <li
+              class="drawer-item"
+              data-line="{{ forloop.index }}"
+              data-quantity="{{ item.quantity }}"
+              data-key="{{ item.key }}"
+            >
+              <a class="drawer-item__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                {% if item.image %}
+                  {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}
+                {% endif %}
+              </a>
+
+              <div class="drawer-item__details">
+                <span class="drawer-item__index eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                <a class="drawer-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
+                {% unless item.product.has_only_default_variant %}
+                  <p class="drawer-item__variant muted">{{ item.variant.title }}</p>
+                {% endunless %}
+                {% for discount in item.line_level_discount_allocations %}
+                  <p class="drawer-item__discount">
+                    {{ discount.discount_application.title }} (-{{ discount.amount | money }})
+                  </p>
+                {% endfor %}
+
+                <div class="drawer-item__actions">
+                  <div class="stepper" role="group" aria-label="{{ 'products.quantity' | t }}">
+                    <button
+                      type="button"
+                      data-quantity-step="-1"
+                      aria-label="{{ 'cart.decrease' | t: title: item.product.title }}"
+                    >
+                      &minus;
+                    </button>
+                    <span class="stepper__value" aria-live="polite">{{ item.quantity }}</span>
+                    <button
+                      type="button"
+                      data-quantity-step="1"
+                      aria-label="{{ 'cart.increase' | t: title: item.product.title }}"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button class="drawer-item__remove link-underline" type="button" data-remove>
+                    {{ 'cart.remove' | t }}
+                  </button>
+                </div>
+              </div>
+
+              <p class="drawer-item__price">
+                {% if item.original_line_price > item.final_line_price %}
+                  <s class="muted">{{ item.original_line_price | money }}</s>
+                {% endif %}
+                {{ item.final_line_price | money }}
+              </p>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="cart-drawer__footer">
+          {% for discount in cart.cart_level_discount_applications %}
+            <p class="cart-drawer__discount">{{ discount.title }}: -{{ discount.total_allocated_amount | money }}</p>
+          {% endfor %}
+
+          <p class="cart-drawer__subtotal">
+            <span class="eyebrow">{{ 'cart.subtotal' | t }}</span>
+            <strong>{{ cart.total_price | money_with_currency }}</strong>
+          </p>
+          <p class="cart-drawer__taxes muted">{{ 'cart.taxes_and_shipping' | t }}</p>
+
+          {% # A plain form: posting to /cart with name="checkout" sends the customer to Shopify Checkout %}
+          <form action="{{ routes.cart_url }}" method="post">
+            <button class="button button--full" type="submit" name="checkout">
+              {{ 'cart.checkout' | t }}
+              <span class="button__arrow" aria-hidden="true">&rarr;</span>
+            </button>
+          </form>
+          <a class="cart-drawer__view link-underline" href="{{ routes.cart_url }}">{{ 'cart.view_cart' | t }}</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <p class="cart-drawer__error" role="alert" data-cart-error hidden></p>
+  </dialog>
+</cart-drawer>
+
+{% stylesheet %}
+  /* Reset the default dialog box and pin it to the right edge, full height */
+  .cart-drawer {
+    width: min(28rem, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    overflow: hidden;
+  }
+
+  .cart-drawer::backdrop {
+    background-color: rgb(11 11 11 / 0.45);
+  }
+
+  .cart-drawer[open] {
+    animation: drawer-in 0.6s var(--ease-out);
+  }
+
+  .cart-drawer[open]::backdrop {
+    animation: drawer-fade-in 0.6s var(--ease-out);
+  }
+
+  .cart-drawer.is-closing {
+    animation: drawer-out 0.4s var(--ease-out) forwards;
+  }
+
+  .cart-drawer.is-closing::backdrop {
+    animation: drawer-fade-out 0.4s var(--ease-out) forwards;
+  }
+
+  @keyframes drawer-in { from { transform: translateX(100%); } }
+  @keyframes drawer-out { to { transform: translateX(100%); } }
+  @keyframes drawer-fade-in { from { opacity: 0; } }
+  @keyframes drawer-fade-out { to { opacity: 0; } }
+
+  /* While a request is running: dim the list and block double clicks */
+  .cart-drawer.is-loading .cart-drawer__body {
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .cart-drawer__body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .cart-drawer__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cart-drawer__title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.75rem;
+  }
+
+  .cart-drawer__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding-inline: 0.35rem;
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-family: var(--font-primary--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .cart-drawer__close {
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .cart-drawer__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 1rem;
+    flex: 1;
+    padding: 1.5rem;
+  }
+
+  .cart-drawer__empty-heading {
+    font-family: var(--font-heading--family);
+    font-size: clamp(2.5rem, 9vw, 3.5rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .cart-drawer__items {
+    flex: 1;
+    margin: 0;
+    padding: 0 1.5rem;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .drawer-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* The line that was just added gets an accent bar that wipes across once */
+  .drawer-item.is-new::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background-color: var(--color-accent);
+    transform-origin: left;
+    animation: drawer-item-new 1.4s var(--ease-out) both;
+  }
+
+  @keyframes drawer-item-new {
+    0% { transform: scaleX(0); }
+    60% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+
+  .drawer-item__media {
+    aspect-ratio: var(--card-image-ratio);
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .drawer-item__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+  }
+
+  .drawer-item__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .drawer-item__index {
+    color: var(--color-muted);
+  }
+
+  .drawer-item__title {
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .drawer-item__variant,
+  .cart-drawer__taxes {
+    font-size: 0.85rem;
+  }
+
+  .drawer-item__discount,
+  .cart-drawer__discount {
+    color: var(--color-sale);
+    font-size: 0.85rem;
+  }
+
+  .drawer-item__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+
+  .drawer-item__remove {
+    padding: 0;
+    border: 0;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .drawer-item__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .drawer-item__price s {
+    font-weight: 400;
+    font-size: 0.85rem;
+  }
+
+  /* − 1 + quantity stepper */
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+  }
+
+  .stepper button {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .stepper button:hover {
+    background-color: var(--color-surface);
+  }
+
+  .stepper__value {
+    min-width: 1.75rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cart-drawer__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .cart-drawer__subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 1.15rem;
+  }
+
+  .cart-drawer__view {
+    align-self: center;
+    color: inherit;
+    font-size: 0.85rem;
+  }
+
+  .cart-drawer__error {
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    padding: 0.85rem 1rem;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.85rem;
+  }
+
+  /* Error under the add button on the product page (added by JS) */
+  .cart-add-error {
+    color: var(--color-sale);
+    font-size: 0.9rem;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class CartDrawer extends HTMLElement {
+    connectedCallback() {
+      this.dialog = this.querySelector('dialog');
+      this.error = this.querySelector('[data-cart-error]');
+      // On /cart itself the page IS the cart: let links and forms behave normally there
+      this.disabled = document.body.classList.contains('template-cart');
+
+      // 1. Header "Cart" link opens the drawer instead of navigating
+      document.addEventListener('click', (event) => {
+        const opener = event.target.closest('[data-cart-open]');
+        if (!opener || this.disabled) return;
+        event.preventDefault();
+        this.open();
+      });
+
+      // 2. Any "add to cart" form on the page (product page, quick add...) goes through fetch.
+      //    Listening on document means forms added later (section reloads) work too.
+      document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (this.disabled || !form.matches('form[action*="/cart/add"]')) return;
+        event.preventDefault();
+        this.add(form, event.submitter);
+      });
+
+      // 3. Clicks inside the drawer. One listener for everything, because the
+      //    contents get replaced after every change (event delegation).
+      this.dialog.addEventListener('click', (event) => {
+        // A click on the dark backdrop reports the <dialog> itself as the target
+        if (event.target === this.dialog || event.target.closest('[data-cart-close]')) {
+          this.close();
+          return;
+        }
+
+        const line = event.target.closest('[data-line]');
+        if (!line) return;
+        const lineNumber = Number(line.dataset.line);
+        const quantity = Number(line.dataset.quantity);
+
+        const step = event.target.closest('[data-quantity-step]');
+        if (step) this.change(lineNumber, quantity + Number(step.dataset.quantityStep), step);
+        if (event.target.closest('[data-remove]')) this.change(lineNumber, 0);
+      });
+
+      // Esc: play the closing animation instead of closing instantly
+      this.dialog.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        this.close();
+      });
+      this.dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        this.close();
+      });
+    }
+
+    open() {
+      if (this.dialog.open) return;
+      this.dialog.classList.remove('is-closing');
+      this.dialog.showModal();
+      this.querySelector('[data-cart-close]')?.focus();
+    }
+
+    close() {
+      if (!this.dialog.open) return;
+      this.dialog.classList.add('is-closing');
+      const finish = () => {
+        clearTimeout(fallback);
+        this.dialog.classList.remove('is-closing');
+        this.dialog.close();
+      };
+      const fallback = setTimeout(finish, 600);
+      this.dialog.addEventListener('animationend', finish, { once: true });
+    }
+
+    // POST /cart/add.js — the form's own fields (id, quantity, properties...) plus "sections"
+    async add(form, button) {
+      form.querySelector('.cart-add-error')?.remove();
+      if (button) {
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+      }
+
+      const body = new FormData(form);
+      body.append('sections', 'cart-drawer');
+      body.append('sections_url', window.location.pathname);
+
+      try {
+        const data = await this.request(`${this.dataset.addUrl}.js`, { body });
+        this.render(data.sections);
+        // The response is the added line item; its key lets us highlight it
+        this.querySelector(`[data-key="${data.key}"]`)?.classList.add('is-new');
+        this.open();
+      } catch (error) {
+        // e.g. "You can't add more Relay to the cart." — shown under the button
+        const message = document.createElement('p');
+        message.className = 'cart-add-error';
+        message.setAttribute('role', 'alert');
+        message.textContent = error.message;
+        (button?.parentElement ?? form).append(message);
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+        }
+      }
+    }
+
+    // POST /cart/change.js — line is 1-based, quantity 0 removes the line
+    async change(line, quantity, focusTarget) {
+      this.error.hidden = true;
+      this.dialog.classList.add('is-loading');
+
+      try {
+        const data = await this.request(`${this.dataset.changeUrl}.js`, {
+          body: JSON.stringify({
+            line,
+            quantity,
+            sections: ['cart-drawer'],
+            sections_url: window.location.pathname,
+          }),
+          json: true,
+        });
+        this.render(data.sections);
+
+        // Keep keyboard focus on the same +/− button after the HTML was replaced
+        if (focusTarget && quantity > 0) {
+          this.querySelector(
+            `[data-line="${line}"] [data-quantity-step="${focusTarget.dataset.quantityStep}"]`
+          )?.focus();
+        }
+      } catch (error) {
+        this.showError(error.message);
+      } finally {
+        this.dialog.classList.remove('is-loading');
+      }
+    }
+
+    async request(url, { body, json = false }) {
+      const headers = { Accept: 'application/json' };
+      if (json) headers['Content-Type'] = 'application/json';
+
+      const response = await fetch(url, { method: 'POST', headers, body });
+      const data = await response.json();
+      // Errors come back as 422 with { status, message, description }
+      if (!response.ok) throw new Error(data.description || data.message || 'Something went wrong');
+      return data;
+    }
+
+    // `sections` is { "cart-drawer": "<html of this section, rendered with the new cart>" }
+    render(sections) {
+      const html = new DOMParser().parseFromString(sections['cart-drawer'], 'text/html');
+      const fresh = html.querySelector('[data-cart-drawer-body]');
+      this.querySelector('[data-cart-drawer-body]').replaceWith(fresh);
+
+      // Update the header count and its screen-reader label
+      document.querySelectorAll('[data-cart-count]').forEach((el) => {
+        el.textContent = fresh.dataset.itemCount;
+      });
+      document.querySelectorAll('[data-cart-open]').forEach((el) => {
+        el.setAttribute('aria-label', fresh.dataset.countLabel);
+      });
+    }
+
+    showError(message) {
+      this.error.textContent = message;
+      this.error.hidden = false;
+      clearTimeout(this.errorTimer);
+      this.errorTimer = setTimeout(() => (this.error.hidden = true), 5000);
+    }
+  }
+
+  if (!customElements.get('cart-drawer')) customElements.define('cart-drawer', CartDrawer);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": []
+}
+{% endschema %}

@@ -4,6 +4,62 @@
     "not_found": "Page not found.",
     "back_to_shopping": "Back to shopping"
   },
+  "general": {
+    "skip_to_content": "Skip to content",
+    "view_all": "View all",
+    "scroll": "Scroll"
+  },
+  "header": {
+    "menu": "Menu",
+    "search": "Search",
+    "account": "Account",
+    "cart_count": {
+      "zero": "Cart, empty",
+      "one": "Cart, {{ count }} item",
+      "other": "Cart, {{ count }} items"
+    },
+    "cart": "Cart",
+    "greeting": "Hi, {{ name }}",
+    "log_in": "Log in",
+    "signed_in": "Signed in",
+    "your_account": "Your account"
+  },
+  "products": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "on_sale": "Sale",
+    "quantity": "Quantity",
+    "sale_price": "Sale price",
+    "regular_price": "Regular price",
+    "from_price_html": "From {{ price }}",
+    "placeholder_title": "Product title",
+    "view": "View product",
+    "sold_out_note": "This one's gone for now. Check back soon.",
+    "description": "Description",
+    "block_needs_product": "This block shows product info. Add it to a product section.",
+    "setup": {
+      "heading": "Complete the kit",
+      "count": {
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
+      },
+      "add": "Add",
+      "add_label": "Add {{ title }} to cart",
+      "editor_hint": "No picks for this product yet. Add them in admin (Complete the setup metafield) or set a fallback collection."
+    },
+    "fit": {
+      "title": "Fit card",
+      "archive": "From the {{ year }} archive",
+      "fit": "Fit",
+      "heel_drop": "Heel drop",
+      "mm": "{{ value }} mm",
+      "weight": "Weight",
+      "grams": "{{ value }} g",
+      "weight_note": "one shoe, US 9",
+      "upper": "Upper"
+    }
+  },
   "blog": {
     "article_comments": "Comments",
     "article_metadata_html": "{{ date }} by {{ author }}",
@@ -14,10 +70,19 @@
     "comment_form_title": "Add a comment"
   },
   "cart": {
-    "checkout": "Checkout",
-    "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
+    "checkout": "Check out",
+    "title": "Your cart",
+    "update": "Update cart",
+    "remove": "Remove",
+    "empty": "Your cart is empty.",
+    "continue_shopping": "Continue shopping",
+    "subtotal": "Subtotal",
+    "taxes_and_shipping": "Taxes and shipping calculated at checkout.",
+    "drawer_title": "Your bag",
+    "drawer_empty_heading": "Nothing packed yet",
+    "view_cart": "View full cart",
+    "increase": "Increase quantity of {{ title }}",
+    "decrease": "Decrease quantity of {{ title }}"
   },
   "customers": {
     "login": {
@@ -28,7 +93,29 @@
     }
   },
   "collections": {
-    "title": "Collections"
+    "title": "Collections",
+    "sort_by": "Sort by",
+    "empty": "No products in this collection yet.",
+    "pagination": "Pagination",
+    "placeholder_title": "Collection title",
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "apply": "Apply filters",
+      "remove": "Remove filter",
+      "clear_all": "Clear all",
+      "no_results": "No products match these filters."
+    }
+  },
+  "newsletter": {
+    "heading": "Newsletter",
+    "email": "Email address",
+    "subscribe": "Subscribe",
+    "success": "Thanks for subscribing!"
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
@@ -40,13 +127,48 @@
   "password": {
     "title": "This shop is private",
     "password": "Password",
-    "enter": "Enter"
+    "enter": "Enter",
+    "opens_in": "Opening in",
+    "days": "Days",
+    "hours": "Hrs",
+    "minutes": "Min",
+    "seconds": "Sec",
+    "signup_heading": "Get in lane one: we'll email you when we open",
+    "board_title": "Heat sheet",
+    "staff_entry": "Staff entry",
+    "wrong": "That password didn't work. Try again.",
+    "status": {
+      "waiting": "Waiting",
+      "marshalling": "Marshalling",
+      "on_deck": "On deck",
+      "running": "Running"
+    }
   },
   "search": {
     "title": "Search",
     "placeholder": "Search articles, pages, or products",
     "submit": "Search",
     "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "results_for_html": "{{ count }} results found for {{ terms }}",
+    "close": "Close",
+    "overlay_placeholder": "What are you looking for?",
+    "popular": "Popular",
+    "suggestions": "Suggestions",
+    "collections": "Collections",
+    "products": "Products",
+    "view_all": "See all results for “{{ terms }}”"
+  },
+  "footer": {
+    "about": "About"
+  },
+  "not_found": {
+    "eyebrow": "Error 404 — False start",
+    "search_placeholder": "Search shoes, sizes, colorways…",
+    "links_label": "Ways back",
+    "home": "Back to the start line",
+    "shop_all": "Shop all products",
+    "sign_expert": "Did not start",
+    "sign_run": "Lane",
+    "sign_closed": "DNS"
   }
 }

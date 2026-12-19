@@ -1,66 +1,775 @@
-<header>
-  <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
-  </h2>
+{% comment %}
+  Site header.
+  - Desktop: menu left, logo center, text links right ("Search  Log in / Hi, Name  Cart (2)").
+  - Mobile: burger opens a full-screen menu (native <details>, no JS needed).
+  - On the homepage it can sit transparently on top of the hero; motion.js adds
+    .is-scrolled once you scroll, which makes it solid again.
+{% endcomment %}
 
-  <div class="header__menu">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+{% liquid
+  assign overlay = false
+  if section.settings.transparent_on_home and template.name == 'index'
+    assign overlay = true
+  endif
 
-  <div class="header__icons">
-    {% if shop.customer_accounts_enabled %}
-      {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
-    {% endif %}
+  # On the real store, routes.account_url is already a full https://shopify.com/... URL.
+  # In local `theme dev` it's just "/account", and the proxy breaks that redirect,
+  # so only then do we make it absolute on the store domain.
+  # Same URL for logged in and out: Shopify shows the login screen when needed.
+  assign account_url = routes.account_url
+  assign first_char = account_url | slice: 0
+  if first_char == '/'
+    assign account_url = shop.url | append: account_url
+  endif
 
-    <a href="{{ routes.cart_url }}">
-      {% if cart.item_count > 0 %}
-        <sup>{{ cart.item_count }}</sup>
+  # `customer` is only set when someone is logged in. Not every customer has a first name.
+  if customer
+    assign customer_name = customer.first_name | default: customer.name | default: customer.email | split: '@' | first
+    assign greeting = 'header.greeting' | t: name: customer_name
+  endif
+%}
+
+<header
+  class="site-header full-width{% if overlay %} site-header--overlay{% endif %}"
+  style="--logo-width: {{ section.settings.logo_width }}px;"
+  data-header
+>
+  <div class="site-header__inner">
+    <div class="site-header__start">
+      <details class="mobile-menu">
+        <summary class="site-header__icon" aria-label="{{ 'header.menu' | t }}">
+          <span class="mobile-menu__burger" aria-hidden="true"><span></span><span></span></span>
+        </summary>
+        <nav class="mobile-menu__panel" aria-label="{{ 'header.menu' | t }}">
+          {% for link in section.settings.menu.links %}
+            {% assign number = forloop.index | prepend: '0' | slice: -2, 2 %}
+            {% if link.links.size > 0 %}
+              {% # A link with children becomes an expandable group %}
+              <details class="mobile-menu__group" style="--i: {{ forloop.index0 }};"{% if link.child_active %} open{% endif %}>
+                <summary class="mobile-menu__link">
+                  <span class="eyebrow">{{ number }}</span>
+                  {{ link.title | escape }}
+                  <span class="mobile-menu__plus" aria-hidden="true"></span>
+                </summary>
+                <div class="mobile-menu__sub">
+                  {% for child in link.links %}
+                    <a
+                      href="{{ child.url }}"
+                      {% if child.active %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{- child.title | escape -}}
+                    </a>
+                  {% endfor %}
+                  <a class="mobile-menu__view-all" href="{{ link.url }}">{{ 'general.view_all' | t }} &rarr;</a>
+                </div>
+              </details>
+            {% else %}
+              <a
+                class="mobile-menu__link"
+                href="{{ link.url }}"
+                style="--i: {{ forloop.index0 }};"
+                {% if link.active %}
+                  aria-current="page"
+                {% endif %}
+              >
+                <span class="eyebrow">{{ number }}</span>
+                {{ link.title | escape }}
+              </a>
+            {% endif %}
+          {% endfor %}
+
+          {% if shop.customer_accounts_enabled %}
+            <a class="mobile-menu__account" href="{{ account_url }}" style="--i: {{ section.settings.menu.links.size }};">
+              {% if customer %}
+                <span class="eyebrow"><span class="site-header__dot" aria-hidden="true"></span>{{ 'header.signed_in' | t }}</span>
+                <span class="mobile-menu__account-text">{{ greeting | escape }} &rarr;</span>
+              {% else %}
+                <span class="eyebrow">{{ 'header.account' | t }}</span>
+                <span class="mobile-menu__account-text">{{ 'header.log_in' | t }} &rarr;</span>
+              {% endif %}
+            </a>
+          {% endif %}
+        </nav>
+      </details>
+
+      <nav-menu class="site-header__nav" role="navigation" aria-label="{{ 'header.menu' | t }}">
+        {% for link in section.settings.menu.links %}
+          {% if link.links.size > 0 %}
+            {% comment %}
+              Second-level links open in a full-width panel under the header.
+              <details> gives click / tap / keyboard for free; nav-menu (below) adds hover and Esc.
+            {% endcomment %}
+            <details class="nav-dropdown" data-nav-dropdown>
+              <summary class="nav-dropdown__toggle eyebrow">
+                <span class="site-header__nav-label"{% if link.child_active %} data-active{% endif %}>
+                  {{- link.title | escape -}}
+                </span>
+              </summary>
+              <div class="nav-dropdown__panel">
+                <div class="nav-dropdown__intro">
+                  <p class="eyebrow">{{ link.title | escape }}</p>
+                  <a class="nav-dropdown__all eyebrow" href="{{ link.url }}">{{ 'general.view_all' | t }} &rarr;</a>
+                </div>
+                <ul class="nav-dropdown__list" role="list">
+                  {% for child in link.links %}
+                    <li>
+                      <a
+                        href="{{ child.url }}"
+                        {% if child.active %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        <span class="eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                        <span class="nav-dropdown__title">{{ child.title | escape }}</span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </details>
+          {% else %}
+            <a
+              class="eyebrow"
+              href="{{ link.url }}"
+              {% if link.active %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="site-header__nav-label">{{ link.title | escape }}</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </nav-menu>
+    </div>
+
+    <a href="{{ routes.root_url }}" class="site-header__logo">
+      {% if section.settings.logo %}
+        {{
+          section.settings.logo
+          | image_url: width: 600
+          | image_tag: alt: shop.name, widths: '200, 400, 600', sizes: '200px'
+        }}
+      {% else %}
+        <span class="display">{{ shop.name }}</span>
+      {% endif %}
+    </a>
+
+    <div class="site-header__end">
+      <a class="site-header__text-link eyebrow" href="{{ routes.search_url }}" data-search-open>{{ 'header.search' | t }}</a>
+      {% if shop.customer_accounts_enabled %}
+        {% if customer %}
+          <a
+            class="site-header__text-link site-header__greeting eyebrow"
+            href="{{ account_url }}"
+            aria-label="{{ 'header.your_account' | t }}: {{ greeting | escape }}"
+          >
+            <span class="site-header__dot" aria-hidden="true"></span>
+            {{- greeting | escape -}}
+          </a>
+        {% else %}
+          <a class="site-header__text-link eyebrow" href="{{ account_url }}">{{ 'header.log_in' | t }}</a>
+        {% endif %}
       {% endif %}
 
-      {{ 'icon-cart.svg' | inline_asset_content }}
-    </a>
+      <a class="site-header__icon site-header__search-icon" href="{{ routes.search_url }}" aria-label="{{ 'header.search' | t }}" data-search-open>
+        {{ 'icon-search.svg' | inline_asset_content }}
+      </a>
+
+      <a
+        class="site-header__cart eyebrow"
+        href="{{ routes.cart_url }}"
+        data-cart-open
+        aria-label="{{ 'header.cart_count' | t: count: cart.item_count }}"
+      >
+        {{ 'header.cart' | t }}
+        <span class="site-header__cart-count" data-cart-count>{{ cart.item_count }}</span>
+      </a>
+    </div>
   </div>
 </header>
 
+{% # Search overlay: on every page via the header. Links with data-search-open open it; without JS they go to /search %}
+{% render 'search-overlay', suggestions: section.settings.search_suggestions %}
+
 {% stylesheet %}
-  header {
-    height: 5rem;
+  /* The section wrapper is what sticks (a sticky element can't leave its parent) */
+  .shopify-section:has(> .site-header) {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .shopify-section:has(> .site-header).is-hidden {
+    transform: translateY(-100%);
+  }
+
+  /* Pull the homepage hero up underneath a transparent header */
+  body:has(.site-header--overlay) #MainContent > .shopify-section:first-child:has(.hero) {
+    margin-top: calc(var(--header-height) * -1);
+  }
+
+  .site-header {
+    position: relative;
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+    border-bottom: 1px solid var(--color-border);
+    transition:
+      background-color 0.4s var(--ease-out),
+      color 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out);
+  }
+
+  .site-header--overlay:not(.is-scrolled):not(:has(details[open])) {
+    color: #fff;
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    height: var(--header-height);
+    padding-inline: var(--page-margin);
+  }
+
+  .site-header__start,
+  .site-header__end {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 1.75rem;
   }
-  header a {
-    position: relative;
+
+  .site-header__end {
+    justify-content: flex-end;
+  }
+
+  .site-header a {
+    color: inherit;
     text-decoration: none;
+  }
+
+  .site-header__logo {
+    display: block;
+  }
+
+  .site-header__logo .display {
+    /* Shrinks on narrow screens so long shop names stay on one line */
+    font-size: clamp(1.1rem, 5.5vw, 1.75rem);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .site-header__logo img {
+    width: var(--logo-width);
+  }
+
+  .site-header__nav {
+    display: none;
+    gap: 1.75rem;
+  }
+
+  .site-header__nav-label,
+  .site-header__text-link {
+    position: relative;
+  }
+
+  /* Underline that grows from the left on hover / current page */
+  .site-header__nav-label::after,
+  .site-header__text-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background-color: currentcolor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .site-header__nav > a:hover .site-header__nav-label::after,
+  .site-header__nav > a[aria-current] .site-header__nav-label::after,
+  .nav-dropdown:hover .site-header__nav-label::after,
+  .nav-dropdown[open] .site-header__nav-label::after,
+  .site-header__nav-label[data-active]::after,
+  .site-header__text-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .site-header__text-link {
+    display: none;
+  }
+
+  /* Logged in: a small lime dot before "Hi, Name", like an "online" light */
+  .site-header__greeting {
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .site-header__dot {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-foreground);
+  }
+
+  /* Account row at the bottom of the mobile menu: smaller than the page links */
+  .mobile-menu__panel .mobile-menu__account {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-primary--family);
+    font-size: 1.1rem;
+    text-transform: none;
+  }
+
+  .mobile-menu__account .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0;
+  }
+
+  .mobile-menu__account-text {
+    font-weight: 600;
+  }
+
+  .site-header__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline: -0.6rem;
+    color: inherit;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .site-header__icon::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-header__icon svg {
+    width: 1.35rem;
+  }
+
+  .site-header__cart {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .site-header__cart-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0.35rem;
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-size: 0.7rem;
+    letter-spacing: 0;
+  }
+
+  /* Burger → X */
+  .mobile-menu__burger {
+    display: grid;
+    gap: 6px;
+    width: 1.5rem;
+  }
+
+  .mobile-menu__burger span {
+    height: 1.5px;
+    background-color: currentcolor;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .mobile-menu[open] .mobile-menu__burger span:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+
+  .mobile-menu[open] .mobile-menu__burger span:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+
+  /* Full-screen mobile menu with giant staggered links */
+  .mobile-menu__panel {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 2rem var(--page-margin) 3rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--color-background);
     color: var(--color-foreground);
   }
-  header a sup {
+
+  /* Bottom-aligned like flex-end, but still scrollable when a group is expanded */
+  .mobile-menu__panel > :first-child {
+    margin-top: auto;
+  }
+
+  .mobile-menu__link {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mobile-menu__link::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Plus that turns into a minus when the group is open */
+  .mobile-menu__plus {
+    position: relative;
+    align-self: center;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-left: auto;
+  }
+
+  .mobile-menu__plus::before,
+  .mobile-menu__plus::after {
+    content: '';
     position: absolute;
-    left: 100%;
-    overflow: hidden;
-    max-width: var(--page-margin);
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    background-color: currentcolor;
+    transition: transform 0.4s var(--ease-out);
   }
-  header svg {
-    width: 2rem;
+
+  .mobile-menu__plus::after {
+    transform: rotate(90deg);
   }
-  header .header__menu,
-  header .header__icons {
+
+  .mobile-menu__group[open] .mobile-menu__plus::after {
+    transform: rotate(0deg);
+  }
+
+  .mobile-menu__sub {
+    display: grid;
+    padding: 0.75rem 0 1rem 2.4rem;
+  }
+
+  .mobile-menu__panel .mobile-menu__sub a {
+    padding-block: 0.45rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .mobile-menu__sub a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .mobile-menu__panel .mobile-menu__sub .mobile-menu__view-all {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .mobile-menu__link {
     display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-family: var(--font-heading--family);
+    font-size: clamp(2.75rem, 13vw, 5rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .mobile-menu__panel > a,
+  .mobile-menu__group {
+    animation: menu-in 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+
+  .mobile-menu__panel .eyebrow {
+    margin-top: 0.6em;
+    font-family: var(--font-primary--family);
+    color: var(--color-muted);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+
+  /* ---------- Desktop dropdowns ---------- */
+  .site-header__nav {
+    align-items: center;
+    height: 100%;
+  }
+
+  /* The summary fills the header's height, so the pointer never crosses a gap
+     on its way down into the panel (and hover doesn't drop) */
+  .nav-dropdown__toggle {
+    display: flex;
+    align-items: center;
+    height: var(--header-height);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .nav-dropdown__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-dropdown__toggle:focus-visible {
+    outline: none;
+  }
+
+  .nav-dropdown__toggle:focus-visible .site-header__nav-label {
+    outline: 1px solid currentcolor;
+    outline-offset: 4px;
+  }
+
+  /* Positioned against .site-header (position: relative), so it spans the full width */
+  .nav-dropdown__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 3fr;
+    gap: 2rem;
+    padding: 2.5rem var(--page-margin) 3rem;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-foreground);
+    animation: dropdown-in 0.45s var(--ease-out);
+  }
+
+  .nav-dropdown__intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 1rem;
   }
+
+  .nav-dropdown__intro p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .nav-dropdown__all {
+    align-self: flex-start;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentcolor;
+  }
+
+  .nav-dropdown__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.25rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-dropdown__list a {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav-dropdown__list .eyebrow {
+    margin-top: 0.45em;
+    color: var(--color-muted);
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .nav-dropdown__title {
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .nav-dropdown__list a:hover .nav-dropdown__title,
+  .nav-dropdown__list a:focus-visible .nav-dropdown__title {
+    transform: translateX(0.4rem);
+  }
+
+  .nav-dropdown__list a:hover .eyebrow,
+  .nav-dropdown__list a[aria-current] .eyebrow {
+    color: var(--color-foreground);
+  }
+
+  /* Current page: a lime marker, same as the "signed in" dot */
+  .nav-dropdown__list a[aria-current] .eyebrow {
+    padding-inline: 0.3em;
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  @keyframes dropdown-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-dropdown__panel,
+    .nav-dropdown__title {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @media (min-width: 990px) {
+    .mobile-menu,
+    .site-header__search-icon {
+      display: none;
+    }
+
+    .site-header__nav,
+    .site-header__text-link {
+      display: flex;
+    }
+  }
 {% endstylesheet %}
+
+{% javascript %}
+  /*
+    Desktop dropdowns. <details> already handles click, tap and keyboard (Enter / Space);
+    this adds what it can't do on its own:
+    - open on mouse hover, close shortly after the pointer leaves
+    - only one dropdown open at a time
+    - Esc closes and returns focus; tabbing or clicking outside closes
+  */
+  class NavMenu extends HTMLElement {
+    connectedCallback() {
+      this.dropdowns = [...this.querySelectorAll('[data-nav-dropdown]')];
+      this.closeTimer = null;
+
+      this.dropdowns.forEach((dropdown) => {
+        dropdown.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          clearTimeout(this.closeTimer);
+          this.open(dropdown);
+        });
+
+        dropdown.addEventListener('pointerleave', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          this.closeTimer = setTimeout(() => this.close(dropdown), 180);
+        });
+
+        // A mouse user already opened it by hovering: clicking the label shouldn't close it again
+        dropdown.querySelector('summary').addEventListener('click', (event) => {
+          if (event.pointerType === 'mouse' && dropdown.open && dropdown.dataset.hovered) {
+            event.preventDefault();
+          }
+        });
+
+        dropdown.addEventListener('toggle', () => {
+          if (dropdown.open) this.dropdowns.forEach((other) => other !== dropdown && this.close(other));
+          else delete dropdown.dataset.hovered;
+        });
+
+        dropdown.addEventListener('focusout', (event) => {
+          if (!dropdown.contains(event.relatedTarget)) this.close(dropdown);
+        });
+      });
+
+      this.onKeydown = (event) => {
+        if (event.key !== 'Escape') return;
+        const open = this.dropdowns.find((dropdown) => dropdown.open);
+        if (!open) return;
+        this.close(open);
+        open.querySelector('summary').focus();
+      };
+
+      this.onDocumentClick = (event) => {
+        this.dropdowns.forEach((dropdown) => !dropdown.contains(event.target) && this.close(dropdown));
+      };
+
+      document.addEventListener('keydown', this.onKeydown);
+      document.addEventListener('click', this.onDocumentClick);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('keydown', this.onKeydown);
+      document.removeEventListener('click', this.onDocumentClick);
+    }
+
+    open(dropdown) {
+      dropdown.dataset.hovered = 'true';
+      dropdown.open = true;
+    }
+
+    close(dropdown) {
+      dropdown.open = false;
+    }
+  }
+
+  if (!customElements.get('nav-menu')) customElements.define('nav-menu', NavMenu);
+{% endjavascript %}
 
 {% schema %}
 {
   "name": "t:general.header",
   "settings": [
     {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 120
+    },
+    {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "t:labels.menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "search_suggestions",
+      "label": "Quick searches",
+      "info": "Shown in the search overlay before typing. Separate with commas.",
+      "default": "Runners, Suede, Socks"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_home",
+      "label": "Transparent over homepage hero",
+      "default": true
     }
-  ]
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  }
 }
 {% endschema %}

@@ -1,18 +1,55 @@
+{% doc %}
+  Turns the global theme settings (config/settings_schema.json) into CSS
+  custom properties, so every stylesheet in the theme can use them.
+
+  @example
+  {% render 'css-variables' %}
+{% enddoc %}
+
+{% liquid
+  assign body_font = settings.type_primary_font
+  assign body_font_bold = body_font | font_modify: 'weight', 'bold'
+  assign heading_font = settings.type_heading_font
+  assign heading_font_bold = heading_font | font_modify: 'weight', 'bold'
+  if heading_font_bold == blank
+    assign heading_font_bold = heading_font
+  endif
+%}
+
 {% style %}
-  {% # Loads all font variantions with display: swap %}
-  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ body_font | font_face: font_display: 'swap' }}
+  {{ body_font_bold | font_face: font_display: 'swap' }}
+  {{ body_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ heading_font_bold | font_face: font_display: 'swap' }}
 
   :root {
-    --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
-    --font-primary--style: {{ settings.type_primary_font.style }};
-    --font-primary--weight: {{ settings.type_primary_font.weight }};
+    /* Typography */
+    --font-primary--family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --font-primary--style: {{ body_font.style }};
+    --font-primary--weight: {{ body_font.weight }};
+    --font-heading--family: {{ heading_font_bold.family }}, {{ heading_font_bold.fallback_families }};
+    --font-heading--weight: {{ heading_font_bold.weight }};
+    --heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+
+    /* Layout */
     --page-width: {{ settings.max_page_width }};
     --page-margin: {{ settings.min_page_margin }}px;
+    --section-spacing: {{ settings.section_spacing }}px;
+
+    /* Colors */
     --color-background: {{ settings.background_color }};
     --color-foreground: {{ settings.foreground_color }};
+    --color-surface: {{ settings.surface_color }};
+    --color-accent: {{ settings.accent_color }};
+    --color-accent-text: {{ settings.accent_text_color }};
+    --color-sale: {{ settings.sale_color }};
+    --color-muted: color-mix(in srgb, var(--color-foreground) 65%, var(--color-background));
+    --color-border: color-mix(in srgb, var(--color-foreground) 15%, var(--color-background));
+
+    /* Shapes */
+    --radius-button: {{ settings.button_radius }}px;
+    --radius-card: {{ settings.card_radius }}px;
     --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+    --card-image-ratio: {{ settings.card_image_ratio }};
   }
 {% endstyle %}

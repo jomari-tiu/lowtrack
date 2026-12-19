@@ -1,0 +1,150 @@
+{% comment %}
+  "You might also like": products Shopify considers similar to this one.
+
+  The first page load has no recommendations (`recommendations.performed?` is false), so
+  this renders an empty results element. <product-recommendations> then asks the
+  Product Recommendations API for THIS section with intent=related; Shopify renders it again,
+  now with `recommendations.products`, and the results are swapped in.
+
+  Related recommendations work out of the box (Shopify builds them from product data and,
+  later, from what customers buy together). Nothing shows if Shopify returns none.
+{% endcomment %}
+
+{% render 'product-recommendations-loader' %}
+
+{% liquid
+  assign count = 0
+  if recommendations.performed?
+    assign count = recommendations.products_count
+  endif
+%}
+
+{% capture api_url -%}
+  {{ routes.product_recommendations_url }}?product_id={{ product.id }}&limit={{ section.settings.limit }}&intent=related&section_id={{ section.id }}
+{%- endcapture %}
+
+<section class="related">
+  <product-recommendations data-url="{{ api_url }}">
+    <div data-recommendations-results data-count="{{ count }}">
+      {% if count > 0 %}
+        <div class="related__head">
+          <p class="eyebrow">{{ section.settings.kicker | escape }}</p>
+          <h2 class="related__heading">{{ section.settings.heading | escape }}</h2>
+        </div>
+        <ul class="related__grid" role="list">
+          {% for item in recommendations.products %}
+            <li>
+              <span class="related__index eyebrow">
+                {{- forloop.index | prepend: '0' | slice: -2, 2 }} /
+                {{ forloop.length | prepend: '0' | slice: -2, 2 -}}
+              </span>
+              {% render 'product-card', product: item %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </product-recommendations>
+</section>
+
+{% stylesheet %}
+  .related {
+    margin-block: var(--section-spacing);
+  }
+
+  .related__head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .related__head .eyebrow {
+    margin: 0;
+  }
+
+  .related__heading {
+    margin: 0;
+    font-size: calc(clamp(2.5rem, 6vw, 5rem) * var(--heading-scale));
+    line-height: 0.9;
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related__index {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .related [data-recommendations-results] {
+    animation: related-in 0.6s var(--ease-out);
+  }
+
+  @keyframes related-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  @media (min-width: 990px) {
+    .related__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .related [data-recommendations-results] {
+      animation: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Related products",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Products Shopify recommends as similar to this one. Hidden when there are none."
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Label",
+      "default": "Same track, different lane"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "You might also like"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Products to show",
+      "min": 2,
+      "max": 8,
+      "step": 2,
+      "default": 4
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "presets": [
+    {
+      "name": "Related products"
+    }
+  ]
+}
+{% endschema %}

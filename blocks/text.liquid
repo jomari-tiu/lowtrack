@@ -1,59 +1,77 @@
 {% doc %}
-  Renders a text block.
+  Rich text in one of three styles: small uppercase eyebrow, body, or a larger lead.
 
   @example
   {% content_for 'block', type: 'text', id: 'text' %}
 {% enddoc %}
 
 <div
-  class="text {{ block.settings.text_style }}"
-  style="--text-align: {{ block.settings.alignment }}"
+  class="text-block text-block--{{ block.settings.style }}{% if block.settings.muted %} text-block--muted{% endif %} rte"
+  data-reveal
   {{ block.shopify_attributes }}
 >
   {{ block.settings.text }}
 </div>
 
 {% stylesheet %}
-  .text {
-    text-align: var(--text-align);
+  .text-block--eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
-  .text--title {
-    font-size: 2rem;
-    font-weight: 700;
+
+  .text-block--body {
+    max-width: 46ch;
   }
-  .text--subtitle {
-    font-size: 1.5rem;
+
+  .text-block--lead {
+    max-width: 38ch;
+    font-size: 1.05rem;
+  }
+
+  /* Muted = softer than the surrounding text, whatever color that is (works on the dark hero too) */
+  .text-block--muted {
+    opacity: 0.72;
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.text",
+  "tag": null,
   "settings": [
     {
-      "type": "text",
+      "type": "richtext",
       "id": "text",
       "label": "t:labels.text",
-      "default": "Text"
+      "default": "<p>Tell your story here.</p>"
     },
     {
       "type": "select",
-      "id": "text_style",
+      "id": "style",
       "label": "t:labels.text_style",
       "options": [
-        { "value": "text--title", "label": "t:options.text_style.title" },
-        { "value": "text--subtitle", "label": "t:options.text_style.subtitle" },
-        { "value": "text--normal", "label": "t:options.text_style.normal" }
+        { "value": "eyebrow", "label": "Eyebrow (small caps)" },
+        { "value": "body", "label": "Body" },
+        { "value": "lead", "label": "Lead (larger)" }
       ],
-      "default": "text--title"
+      "default": "body"
     },
     {
-      "type": "text_alignment",
-      "id": "alignment",
-      "label": "t:labels.alignment",
-      "default": "left"
+      "type": "checkbox",
+      "id": "muted",
+      "label": "Muted color",
+      "default": false
     }
   ],
-  "presets": [{ "name": "t:general.text" }]
+  "presets": [
+    { "name": "t:general.text", "category": "Text" },
+    {
+      "name": "Eyebrow",
+      "category": "Text",
+      "settings": { "text": "<p>Season 26</p>", "style": "eyebrow" }
+    }
+  ]
 }
 {% endschema %}

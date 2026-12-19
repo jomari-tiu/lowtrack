@@ -1,33 +1,185 @@
 {% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
+  Cart page (/cart). Pure HTML forms, no JS required:
+  - Quantity inputs are named "updates[]": submitting the form updates every line.
+  - Each line has a remove link: `item.url_to_remove`.
+  - A submit button named "checkout" sends the customer to Shopify Checkout.
 {% endcomment %}
 
-<h1>{{ 'cart.title' | t }}</h1>
+<div class="section cart">
+  <h1>{{ 'cart.title' | t }}</h1>
 
-<form action="{{ routes.cart_url }}" method="post">
-  <table>
-    {% for item in cart.items %}
-      <tr>
-        <td>
-          {% render 'image', image: item.image, url: item.url %}
-        </td>
-        <td>
-          <p>{{ item.product.title }}</p>
-          {{ 'cart.remove' | t | link_to: item.url_to_remove }}
-        </td>
-        <td>
-          <input type="text" name="updates[]" value="{{ item.quantity }}">
-          <input type="submit" value="{{ 'cart.update' | t }}">
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
+  {% if cart.item_count == 0 %}
+    <div class="cart__empty">
+      <p>{{ 'cart.empty' | t }}</p>
+      <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+    </div>
+  {% else %}
+    {% form 'cart', cart, class: 'cart__form' %}
+      <ul class="cart__items" role="list">
+        {% for item in cart.items %}
+          <li class="cart-item">
+            <a class="cart-item__media" href="{{ item.url }}">
+              {% if item.image %}
+                {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', alt: item.product.title }}
+              {% endif %}
+            </a>
 
-  <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
-</form>
+            <div class="cart-item__details">
+              <a class="cart-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
+              {% unless item.product.has_only_default_variant %}
+                <p class="cart-item__variant">{{ item.variant.title }}</p>
+              {% endunless %}
+              <p>{{ item.final_price | money }}</p>
+
+              {% for discount in item.line_level_discount_allocations %}
+                <p class="cart-item__discount">{{ discount.discount_application.title }} (-{{ discount.amount | money }})</p>
+              {% endfor %}
+
+              <div class="cart-item__actions">
+                <label class="visually-hidden" for="Quantity-{{ forloop.index }}">{{ 'products.quantity' | t }}</label>
+                <input
+                  id="Quantity-{{ forloop.index }}"
+                  class="field cart-item__quantity"
+                  type="number"
+                  name="updates[]"
+                  value="{{ item.quantity }}"
+                  min="0"
+                >
+                <a class="link-underline" href="{{ item.url_to_remove }}">{{ 'cart.remove' | t }}</a>
+              </div>
+            </div>
+
+            <p class="cart-item__total">{{ item.final_line_price | money }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="cart__footer">
+        <button class="button button--secondary" type="submit" name="update">{{ 'cart.update' | t }}</button>
+
+        <div class="cart__summary">
+          {% for discount in cart.cart_level_discount_applications %}
+            <p class="cart__discount">{{ discount.title }}: -{{ discount.total_allocated_amount | money }}</p>
+          {% endfor %}
+
+          <p class="cart__subtotal">
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <strong>{{ cart.total_price | money_with_currency }}</strong>
+          </p>
+          <p class="cart__taxes">{{ 'cart.taxes_and_shipping' | t }}</p>
+
+          <button class="button button--full" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+
+          {% if additional_checkout_buttons %}
+            <div class="cart__dynamic-checkout">{{ content_for_additional_checkout_buttons }}</div>
+          {% endif %}
+        </div>
+      </div>
+    {% endform %}
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .cart h1 {
+    margin-bottom: 2rem;
+  }
+
+  .cart__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .cart__items {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .cart-item {
+    display: grid;
+    grid-template-columns: 6rem 1fr auto;
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cart-item__media {
+    aspect-ratio: var(--card-image-ratio);
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .cart-item__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cart-item__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .cart-item__title {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cart-item__variant,
+  .cart__taxes {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .cart-item__discount,
+  .cart__discount {
+    color: var(--color-sale);
+    font-size: 0.9rem;
+  }
+
+  .cart-item__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .cart-item__quantity {
+    width: 5rem;
+  }
+
+  .cart-item__total {
+    font-weight: 600;
+  }
+
+  .cart__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .cart__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 24rem;
+    margin-left: auto;
+  }
+
+  .cart__subtotal {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.15rem;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

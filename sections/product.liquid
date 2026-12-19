@@ -1,49 +1,117 @@
 {% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+  Product page: image gallery on the left, and an info column built from THEME BLOCKS.
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
+  The section only owns the layout and the gallery. Everything in the info column
+  (title, price, buy buttons, spec sheet, description, plus any Text or Group block)
+  is a block from /blocks, so the merchant can reorder, remove, duplicate and
+  configure each one in the theme editor without touching code.
+
+  - `{% content_for 'blocks' %}` renders the blocks the merchant placed, in their order.
+  - `"blocks": [{ "type": "@theme" }]` in the schema accepts every public theme block.
+  - Product blocks read the product with `closest.product`, so they don't need
+    it passed in: they find the nearest product in the page context.
+
+  data-section-id stays on the wrapper: the buy-buttons block uses it to re-render
+  this section (Section Rendering API) when the variant changes.
 {% endcomment %}
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
+<div class="section product" data-section-id="{{ section.id }}">
+  <div class="product__gallery">
+    {% for media in product.media %}
+      <div class="product__media">
+        {% if media.media_type == 'image' %}
+          {% liquid
+            assign loading = 'lazy'
+            if forloop.first
+              assign loading = 'eager'
+            endif
+          %}
+          {{
+            media
+            | image_url: width: 1600
+            | image_tag:
+              loading: loading,
+              widths: '600, 900, 1200, 1600',
+              sizes: '(min-width: 990px) 55vw, 100vw'
+          }}
+        {% else %}
+          {{ media | media_tag }}
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="product__media">{{ 'product-1' | placeholder_svg_tag }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="product__info">
+    {% content_for 'blocks' %}
+  </div>
 </div>
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+{% stylesheet %}
+  .product {
+    display: grid;
+    gap: 2rem;
+  }
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+  @media (min-width: 990px) {
+    .product {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+    .product__info {
+      position: sticky;
+      top: 6rem;
+    }
+  }
 
-    <input type="text" name="quantity" min="1" value="1">
+  /* Mobile: swipeable row. Desktop: stacked images. */
+  .product__gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+  @media (min-width: 990px) {
+    .product__gallery {
+      grid-auto-flow: row;
+      grid-template-columns: 1fr 1fr;
+      overflow: visible;
+    }
+
+    .product__gallery .product__media:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .product__media {
+    overflow: hidden;
+    scroll-snap-align: start;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .product__media img {
+    width: 100%;
+  }
+
+  /* The blocks stack with an even gap; each block decides its own inner layout */
+  .product__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.product",
+  "blocks": [{ "type": "@theme" }],
   "settings": [],
   "disabled_on": {
     "groups": ["header", "footer"]

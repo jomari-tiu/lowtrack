@@ -1,0 +1,76 @@
+{% doc %}
+  The product description from the admin (rich text), optionally collapsed
+  behind a toggle.
+
+  @example
+  {% content_for 'block', type: 'product-description', id: 'description' %}
+{% enddoc %}
+
+{% assign product = closest.product %}
+
+{% if product %}
+  {% if product.description != blank %}
+    {% if block.settings.collapsible %}
+      <details class="product-description product-description--collapsible" {{ block.shopify_attributes }}>
+        <summary class="product-description__toggle eyebrow">{{ 'products.description' | t }}</summary>
+        <div class="rte">{{ product.description }}</div>
+      </details>
+    {% else %}
+      <div class="product-description rte" {{ block.shopify_attributes }}>
+        {{ product.description }}
+      </div>
+    {% endif %}
+  {% endif %}
+{% elsif request.design_mode %}
+  {% render 'block-needs-product', block: block %}
+{% endif %}
+
+{% stylesheet %}
+  .product-description {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+  }
+
+  .product-description__toggle {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-foreground);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .product-description__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-description__toggle::after {
+    content: '+';
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .product-description[open] .product-description__toggle::after {
+    content: '−';
+  }
+
+  .product-description--collapsible .rte {
+    padding-top: 1rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Description",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "collapsible",
+      "label": "Collapse behind a toggle",
+      "default": false
+    }
+  ],
+  "presets": [{ "name": "Description", "category": "Product" }]
+}
+{% endschema %}

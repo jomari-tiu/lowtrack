@@ -1,0 +1,56 @@
+{% doc %}
+  "Scroll" label with a line that sweeps across: a cue that there's more below.
+  Hidden on small screens, where scrolling is obvious.
+
+  @example
+  {% content_for 'block', type: 'scroll-hint', id: 'scroll-hint' %}
+{% enddoc %}
+
+<p class="scroll-hint eyebrow" aria-hidden="true" data-reveal {{ block.shopify_attributes }}>
+  {{ 'general.scroll' | t }}
+  <span class="scroll-hint__line"></span>
+</p>
+
+{% stylesheet %}
+  .scroll-hint {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .scroll-hint__line {
+    position: relative;
+    width: 4rem;
+    height: 1px;
+    overflow: hidden;
+    background-color: color-mix(in srgb, currentcolor 30%, transparent);
+  }
+
+  .scroll-hint__line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: currentcolor;
+    animation: scroll-hint 2.2s var(--ease-out) infinite;
+  }
+
+  @keyframes scroll-hint {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  @media (min-width: 990px) {
+    .scroll-hint {
+      display: flex;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Scroll hint",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "Scroll hint", "category": "Layout" }]
+}
+{% endschema %}

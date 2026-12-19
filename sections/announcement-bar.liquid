@@ -1,0 +1,54 @@
+{% comment %}
+  A thin bar above the header ("Free shipping over $50").
+  Lives in the header section group, so it shows on every page.
+{% endcomment %}
+
+{% if section.settings.text != blank %}
+  <div class="announcement-bar full-width">
+    {% if section.settings.link != blank %}
+      <a href="{{ section.settings.link }}">{{ section.settings.text }}</a>
+    {% else %}
+      <p>{{ section.settings.text }}</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .announcement-bar {
+    padding: 0.55rem var(--page-margin);
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .announcement-bar a {
+    color: inherit;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Free shipping on orders over $50"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "presets": [{ "name": "Announcement bar" }]
+}
+{% endschema %}

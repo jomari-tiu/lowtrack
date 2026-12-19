@@ -1,0 +1,67 @@
+{% doc %}
+  Product title, with the vendor above it (optional).
+  Reads the product from `closest.product`, the nearest product in the page context.
+
+  @example
+  {% content_for 'block', type: 'product-title', id: 'title' %}
+{% enddoc %}
+
+{% assign product = closest.product %}
+
+{% if product %}
+  <div class="product-title product-title--{{ block.settings.size }}" {{ block.shopify_attributes }}>
+    {% if block.settings.show_vendor and product.vendor != blank %}
+      <p class="product-title__vendor eyebrow">{{ product.vendor | escape }}</p>
+    {% endif %}
+    <h1 class="product-title__heading">{{ product.title | escape }}</h1>
+  </div>
+{% elsif request.design_mode %}
+  {% render 'block-needs-product', block: block %}
+{% endif %}
+
+{% stylesheet %}
+  .product-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .product-title__vendor {
+    color: var(--color-muted);
+  }
+
+  .product-title--medium .product-title__heading {
+    font-size: calc(clamp(1.75rem, 2vw + 1rem, 2.5rem) * var(--heading-scale));
+  }
+
+  .product-title--large .product-title__heading {
+    font-size: calc(clamp(2.5rem, 4vw + 1rem, 4.5rem) * var(--heading-scale));
+    line-height: 0.9;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product title",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium"
+    }
+  ],
+  "presets": [{ "name": "Product title", "category": "Product" }]
+}
+{% endschema %}

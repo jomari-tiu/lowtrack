@@ -47,6 +47,7 @@ dialog {
 p {
   text-wrap: pretty;
 }
+
 p,
 h1,
 h2,
@@ -61,35 +62,12 @@ p:empty {
   display: none;
 }
 
-:is(p, h1, h2, h3, h4, h5, h6):first-child,
-:empty:first-child + :where(p, h1, h2, h3, h4, h5, h6) {
-  margin-block-start: 0;
-}
-
-:is(p, h1, h2, h3, h4, h5, h6):last-child,
-:where(p, h1, h2, h3, h4, h5, h6) + :has(+ :empty:last-child) {
-  margin-block-end: 0;
-}
-
-/** Theme styles below */
-body {
-  font-family: var(--font-primary--family);
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-}
-
-/** Section layout utilities */
-
 /**
- * Setup a grid that enables both full-width and constrained layouts
- * depending on the class of the child elements.
+ * Section layout utilities
  *
- * By default, a minimum content margin is set on the left and right
- * sides of the section and the content is centered in the viewport to
- * not exceed the maximum page width.
- *
- * When a child element is given the `full-width` class, it will span
- * the entire viewport.
+ * Every section is wrapped by Shopify in <div class="shopify-section">.
+ * That wrapper is a 3-column grid: [margin] [content] [margin].
+ * Children sit in the middle column; `.full-width` children span edge to edge.
  */
 .shopify-section {
   --content-width: min(
@@ -99,19 +77,355 @@ body {
   --content-margin: minmax(var(--page-margin), 1fr);
   --content-grid: var(--content-margin) var(--content-width) var(--content-margin);
 
-  /* This is required to make <img> elements work as background images */
   position: relative;
   grid-template-columns: var(--content-grid);
   display: grid;
   width: 100%;
 }
 
-/* Child elements, by default, are constrained to the central column of the grid. */
 .shopify-section > * {
   grid-column: 2;
 }
 
-/* Child elements that use the full-width utility class span the entire viewport. */
 .shopify-section > .full-width {
   grid-column: 1 / -1;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-height: 4.5rem;
+}
+
+body {
+  font-family: var(--font-primary--family);
+  font-weight: var(--font-primary--weight);
+  font-size: 1rem;
+  line-height: 1.55;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+main {
+  flex: 1;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* Display type: condensed, uppercase, tight. This is the theme's personality. */
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3,
+.display {
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+h1,
+.h1 {
+  font-size: calc(clamp(3rem, 8vw, 7.5rem) * var(--heading-scale));
+}
+
+h2,
+.h2 {
+  font-size: calc(clamp(2.5rem, 6vw, 5.5rem) * var(--heading-scale));
+}
+
+h3,
+.h3 {
+  font-size: calc(1.6rem * var(--heading-scale));
+  line-height: 1;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+/* Small uppercase label used above headings, on cards, in the header */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.rte > * + * {
+  margin-top: 1em;
+}
+
+/* ==========================================================================
+   Buttons: a fill that wipes in on hover, plus a sliding arrow
+   ========================================================================== */
+
+.button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.75rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-button);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.45s var(--ease-out), border-color 0.45s var(--ease-out);
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-foreground);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.button:hover {
+  color: var(--color-background);
+  border-color: var(--color-foreground);
+}
+
+.button:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.button__arrow {
+  display: inline-block;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.button:hover .button__arrow {
+  transform: translateX(4px);
+}
+
+.button[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.button[disabled]::before {
+  display: none;
+}
+
+.button--secondary {
+  background-color: transparent;
+  color: var(--color-foreground);
+  border-color: var(--color-foreground);
+}
+
+.button--full {
+  width: 100%;
+}
+
+.link-underline {
+  position: relative;
+  text-decoration: none;
+  background: linear-gradient(currentcolor, currentcolor) left bottom / 100% 1px no-repeat;
+  transition: background-size 0.45s var(--ease-out);
+}
+
+.link-underline:hover {
+  background-size: 0% 1px;
+  background-position: right bottom;
+}
+
+/* ==========================================================================
+   Form fields
+   ========================================================================== */
+
+.field {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-border);
+  background-color: transparent;
+  color: var(--color-foreground);
+}
+
+.field:focus {
+  border-color: var(--color-foreground);
+  outline: none;
+}
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+
+.section {
+  padding-block: calc(var(--section-spacing) / 2);
+}
+
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+/* Product grid (collection and search pages) */
+.product-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 2.5rem 1px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 990px) {
+  .product-grid {
+    grid-template-columns: repeat(var(--columns, 4), 1fr);
+    gap: 3.5rem 1.25rem;
+  }
+}
+
+/* ==========================================================================
+   Badges
+   ========================================================================== */
+
+.badge {
+  display: inline-block;
+  padding: 0.3rem 0.55rem;
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.badge--sale {
+  background-color: var(--color-sale);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Motion (driven by assets/motion.js)
+
+   Elements are only hidden when JS has confirmed motion is allowed by adding
+   `.motion-ok` to <html>. No JS, reduced motion, or animations disabled in
+   theme settings = everything is simply visible.
+   ========================================================================== */
+
+.motion-ok [data-reveal] {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition:
+    opacity 1s var(--ease-out),
+    transform 1s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.motion-ok [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Line-by-line headline reveal: each line slides up from behind a mask */
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.line > span {
+  display: block;
+}
+
+.motion-ok [data-reveal='lines'] {
+  opacity: 1;
+  transform: none;
+}
+
+.motion-ok [data-reveal='lines'] .line > span {
+  transform: translateY(105%);
+  transition: transform 1.1s var(--ease-out);
+  transition-delay: calc(var(--line, 0) * 110ms + 150ms);
+}
+
+.motion-ok [data-reveal='lines'].is-visible .line > span {
+  transform: none;
+}
+
+/* Parallax layers: motion.js writes --parallax-y as you scroll */
+[data-parallax] {
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(var(--parallax-scale, 1));
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link:not(:focus) {
+  position: absolute;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.skip-link:focus {
+  position: absolute;
+  z-index: 100;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

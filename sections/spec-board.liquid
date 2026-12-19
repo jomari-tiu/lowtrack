@@ -1,0 +1,178 @@
+{% comment %}
+  "Meet facts board": a strip of store facts styled like a stadium results board. Each fact is a block (label / value / note).
+
+  Interaction: the value decodes like a split-flap board when it scrolls into
+  view, and again on hover (data-scramble, see motion.js).
+  Screen readers get the plain value; the animated copy is aria-hidden.
+{% endcomment %}
+
+<section class="spec-board full-width">
+  <div class="spec-board__head">
+    <p class="eyebrow">{{ section.settings.title | escape }}</p>
+    <p class="eyebrow spec-board__status">
+      <span class="spec-board__dot" aria-hidden="true"></span>
+      {{ section.settings.status | escape }}
+    </p>
+  </div>
+
+  <dl class="spec-board__grid" style="--cols: {{ section.blocks.size }};">
+    {% for block in section.blocks %}
+      <div class="spec-board__cell" data-scramble-trigger {{ block.shopify_attributes }}>
+        <dt class="spec-board__label eyebrow">
+          <span class="muted">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          {{ block.settings.label | escape }}
+        </dt>
+        <dd class="spec-board__value">
+          <span class="visually-hidden">{{ block.settings.value | escape }}</span>
+          <span class="display" aria-hidden="true" data-scramble>{{ block.settings.value | escape }}</span>
+        </dd>
+        {% if block.settings.note != blank %}
+          <dd class="spec-board__note muted">{{ block.settings.note | escape }}</dd>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </dl>
+</section>
+
+{% stylesheet %}
+  .spec-board {
+    padding: 1.25rem var(--page-margin) 0;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .spec-board__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .spec-board__status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* "Live" indicator, the one hint of color */
+  .spec-board__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-foreground);
+    animation: spec-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes spec-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .spec-board__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .spec-board__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.5rem 1rem 1.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .spec-board__cell:nth-child(even) {
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .spec-board__label {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .spec-board__value,
+  .spec-board__note {
+    margin: 0;
+  }
+
+  .spec-board__value .display {
+    display: block;
+    font-size: calc(clamp(2rem, 4vw, 3.5rem) * var(--heading-scale));
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .spec-board__note {
+    font-size: 0.85rem;
+  }
+
+  @media (min-width: 990px) {
+    .spec-board__grid {
+      grid-template-columns: repeat(var(--cols, 4), 1fr);
+    }
+
+    .spec-board__cell {
+      padding: 2rem 1.5rem 2.25rem;
+      border-bottom: 0;
+    }
+
+    .spec-board__cell:nth-child(even) {
+      padding-left: 1.5rem;
+    }
+
+    .spec-board__cell:first-child {
+      padding-left: 0;
+    }
+
+    .spec-board__cell + .spec-board__cell {
+      border-left: 1px solid var(--color-border);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Meet facts board",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Meet facts"
+    },
+    {
+      "type": "text",
+      "id": "status",
+      "label": "Status text",
+      "default": "Track is open"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Fact",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Shipping" },
+        { "type": "text", "id": "value", "label": "Value", "info": "Keep it short: 1–3 words", "default": "Free" },
+        { "type": "text", "id": "note", "label": "Note", "default": "On orders over ₱5000" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Meet facts board",
+      "category": "Trust",
+      "blocks": [
+        { "type": "spec", "settings": { "label": "Shipping", "value": "Free", "note": "On orders over ₱5000" } },
+        { "type": "spec", "settings": { "label": "Returns", "value": "30 days", "note": "Unworn, no questions asked" } },
+        { "type": "spec", "settings": { "label": "Dispatch", "value": "24 h", "note": "Order before 2 pm" } },
+        { "type": "spec", "settings": { "label": "Support", "value": "7 days", "note": "Real runners reply" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

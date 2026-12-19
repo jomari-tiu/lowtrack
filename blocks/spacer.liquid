@@ -1,0 +1,53 @@
+{% doc %}
+  Flexible space: takes up all the free room in a column, pushing the blocks
+  after it to the bottom (e.g. hero: labels at the top, heading at the bottom).
+  Or a fixed gap when "Flexible" is off.
+
+  @example
+  {% content_for 'block', type: 'spacer', id: 'spacer' %}
+{% enddoc %}
+
+<div
+  class="spacer-block{% if block.settings.flexible %} spacer-block--flex{% endif %}"
+  style="--spacer: {{ block.settings.size }}px;"
+  aria-hidden="true"
+  {{ block.shopify_attributes }}
+></div>
+
+{% stylesheet %}
+  .spacer-block {
+    flex-shrink: 0;
+    min-height: var(--spacer);
+  }
+
+  .spacer-block--flex {
+    flex-grow: 1;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Spacer",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "flexible",
+      "label": "Flexible",
+      "info": "Fill all free space, pushing the next blocks to the bottom",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": "Minimum size",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [{ "name": "Spacer", "category": "Layout" }]
+}
+{% endschema %}

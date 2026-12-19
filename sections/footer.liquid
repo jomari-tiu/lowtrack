@@ -1,39 +1,155 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
-  </div>
+{% comment %}
+  Dark footer: brand text, menu, optional newsletter, then a giant wordmark of
+  the shop name that slides up into view (data-reveal="lines").
+{% endcomment %}
 
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+<footer class="site-footer full-width">
+  <div class="site-footer__inner">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <p class="eyebrow">{{ 'footer.about' | t }}</p>
+        {% if section.settings.text != blank %}
+          <div class="site-footer__text rte">{{ section.settings.text }}</div>
+        {% endif %}
+      </div>
 
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
-      {% for type in shop.enabled_payment_types %}
-        {{ type | payment_type_svg_tag }}
-      {% endfor %}
-    {% endif %}
+      {% if section.settings.menu.links.size > 0 %}
+        <nav class="site-footer__links" aria-label="{{ section.settings.menu.title | escape }}">
+          <p class="eyebrow">{{ section.settings.menu.title }}</p>
+          {% for link in section.settings.menu.links %}
+            <a class="link-underline" href="{{ link.url }}">{{ link.title | escape }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+
+      {% if section.settings.show_newsletter %}
+        <div class="site-footer__newsletter">
+          <p class="eyebrow">{{ 'newsletter.heading' | t }}</p>
+          {% render 'newsletter-form', form_id: 'FooterNewsletter' %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% # Pass the character count to CSS so the name always fits on one line %}
+    <div class="site-footer__wordmark" aria-hidden="true" style="--chars: {{ shop.name | size }};" data-reveal="lines">
+      <span class="line"><span>{{ shop.name }}</span></span>
+    </div>
+
+    <div class="site-footer__bottom eyebrow">
+      <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}</p>
+
+      {% if section.settings.show_payment_icons %}
+        <ul class="site-footer__payment" role="list">
+          {% for type in shop.enabled_payment_types %}
+            <li>{{ type | payment_type_svg_tag }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <p>{{ powered_by_link }}</p>
+    </div>
   </div>
 </footer>
 
 {% stylesheet %}
-  footer {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 2rem;
+  .site-footer {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    overflow: hidden;
   }
-  footer a {
+
+  .site-footer__inner {
+    padding: 4.5rem var(--page-margin) 1.5rem;
+  }
+
+  .site-footer__top {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 750px) {
+    .site-footer__top {
+      grid-template-columns: 2fr 1fr 1.5fr;
+    }
+  }
+
+  .site-footer .eyebrow {
+    margin-bottom: 1rem;
+    opacity: 0.55;
+  }
+
+  .site-footer__text {
+    max-width: 34ch;
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .site-footer a {
+    color: inherit;
     text-decoration: none;
-    color: var(--color-foreground);
   }
-  footer .footer__links,
-  footer .footer__payment {
+
+  .site-footer .field {
+    border-color: rgb(255 255 255 / 0.25);
+    color: var(--color-background);
+  }
+
+  /* Giant shop name that fills the width */
+  .site-footer__wordmark {
+    margin-top: 4rem;
+    overflow: hidden;
+  }
+
+  .site-footer__wordmark .line > span {
+    display: block;
+    font-family: var(--font-heading--family);
+    /* Anton letters are ~0.5em wide: width ÷ (characters × 0.5) ≈ a full-width line */
+    font-size: min(26rem, calc((100vw - var(--page-margin) * 2) / (var(--chars) * 0.5)));
+    line-height: 0.88; /* any tighter and the reveal mask clips the letter tops */
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .site-footer__bottom {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+  }
+
+  .site-footer__bottom.eyebrow {
+    margin-bottom: 0;
+    opacity: 1;
+  }
+
+  .site-footer__bottom p {
+    opacity: 0.55;
+  }
+
+  .site-footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__payment svg {
+    width: 2.2rem;
+    height: auto;
   }
 {% endstylesheet %}
 
@@ -42,9 +158,22 @@
   "name": "t:general.footer",
   "settings": [
     {
+      "type": "richtext",
+      "id": "text",
+      "label": "Brand text",
+      "default": "<p>Track shoes for people who still time their laps. Designed from the archive, tested on the oval.</p>"
+    },
+    {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "t:labels.menu",
+      "default": "footer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter signup",
+      "default": false
     },
     {
       "type": "checkbox",
@@ -52,6 +181,9 @@
       "label": "t:labels.show_payment_icons",
       "default": true
     }
-  ]
+  ],
+  "enabled_on": {
+    "groups": ["footer"]
+  }
 }
 {% endschema %}

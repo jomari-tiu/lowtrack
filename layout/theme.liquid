@@ -1,23 +1,40 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+<html
+  lang="{{ request.locale.iso_code }}"
+  data-motion="{% if settings.enable_animations %}on{% else %}off{% endif %}"
+  data-parallax-strength="{{ settings.parallax_strength | divided_by: 100.0 }}"
+>
   <head>
-    {% # Inlined CSS Variables %}
+    {% # Inlined CSS Variables (built from the global theme settings) %}
     {% render 'css-variables' %}
 
     {% # Load and preload the critical CSS %}
     {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
 
+    {% # Motion engine: reveals, parallax, pinned rail. `defer` = never blocks rendering %}
+    <script src="{{ 'motion.js' | asset_url }}" defer></script>
+
     {% # Social, title, etc. %}
     {% render 'meta-tags' %}
 
+    {% # Shopify injects analytics, app scripts and the editor bridge here. Required. %}
     {{ content_for_header }}
   </head>
 
-  <body>
+  <body class="template-{{ template.name }}">
+    <a class="skip-link" href="#MainContent">{{ 'general.skip_to_content' | t }}</a>
+
+    {% # A section group: merchants can add/reorder sections inside the header area %}
     {% sections 'header-group' %}
 
-    {{ content_for_layout }}
+    <main id="MainContent">
+      {% # The current template (index.json, product.json, ...) renders here %}
+      {{ content_for_layout }}
+    </main>
 
     {% sections 'footer-group' %}
+
+    {% # A static section: rendered on every page, and re-renderable by name ("cart-drawer") through the Cart API %}
+    {% section 'cart-drawer' %}
   </body>
 </html>

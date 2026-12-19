@@ -1,0 +1,144 @@
+{% doc %}
+  "Complete the setup": gear that goes with this product, with quick add.
+
+  Where the products come from, first match wins:
+  1. The product's own picks: metafield custom.complete_the_setup (list of products),
+     edited per product in admin. Rendered right away.
+  2. Shopify's complementary recommendations (set up in the Search & Discovery app),
+     fetched from the Product Recommendations API with intent=complementary.
+  3. A fallback collection from the block settings, skipping products of the same
+     type (so a sock page doesn't suggest other socks). Shown until step 2 answers.
+
+  Steps 2 and 3 are why the list sits inside <product-recommendations>: the server
+  renders the fallback, then the API answer replaces it if Shopify has any.
+  The API renders sections, not blocks, so it uses sections/complementary-products.liquid.
+
+  @example
+  {% content_for 'block', type: 'complete-the-setup', id: 'setup' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign limit = block.settings.limit
+  assign picks = product.metafields.custom.complete_the_setup.value
+%}
+
+{% if product == blank %}
+  {% if request.design_mode %}
+    {% render 'block-needs-product', block: block %}
+  {% endif %}
+{% else %}
+  {% render 'product-recommendations-loader' %}
+
+  {% liquid
+    assign source = 'picks'
+    assign count = 0
+
+    capture rows
+      if picks != blank
+        for pick in picks limit: limit
+          render 'setup-row', product: pick, index: forloop.index, id_prefix: block.id
+          assign count = count | plus: 1
+        endfor
+      else
+        assign source = 'fallback'
+        for candidate in block.settings.fallback_collection.products
+          if count >= limit
+            break
+          endif
+          if candidate.id == product.id
+            continue
+          endif
+          if candidate.type == product.type
+            continue
+          endif
+          unless candidate.available
+            continue
+          endunless
+          assign count = count | plus: 1
+          render 'setup-row', product: candidate, index: count, id_prefix: block.id
+        endfor
+      endif
+    endcapture
+  %}
+
+  <div class="setup" {{ block.shopify_attributes }}>
+    {% # Only ask the API when the product has no picks of its own %}
+    <product-recommendations
+      {% if source == 'fallback' %}
+        data-url="{{ routes.product_recommendations_url }}?product_id={{ product.id }}&limit={{ limit }}&intent=complementary&section_id=complementary-products"
+      {% endif %}
+    >
+      <div data-recommendations-results data-count="{{ count }}">
+        {% if count > 0 %}
+          {% render 'setup-list', heading: block.settings.heading, count: count, rows: rows %}
+        {% elsif request.design_mode %}
+          <p class="setup__hint">{{ 'products.setup.editor_hint' | t }}</p>
+        {% endif %}
+      </div>
+    </product-recommendations>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .setup {
+    container: setup / inline-size;
+  }
+
+  .setup__hint {
+    padding: 1rem;
+    border: 1px dashed var(--color-border);
+    color: var(--color-muted);
+    font-size: 0.85rem;
+  }
+
+  .setup [data-recommendations-results] {
+    animation: setup-in 0.5s var(--ease-out);
+  }
+
+  @keyframes setup-in {
+    from {
+      opacity: 0;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Complete the setup",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows each product's own picks (Complete the setup metafield). Without picks, it uses Shopify's complementary recommendations, then the fallback collection."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Complete the kit"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Products to show",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "collection",
+      "id": "fallback_collection",
+      "label": "Fallback collection",
+      "info": "Used when a product has no picks. Products of the same type as the current one are skipped."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Complete the setup",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

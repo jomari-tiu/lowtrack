@@ -1,0 +1,58 @@
+{% doc %}
+  Renders a price, with the compare-at price struck through when on sale.
+  Works with both a product and a variant: both have `price` and `compare_at_price`.
+
+  @param {object} target - The product or variant to show the price for
+  @param {boolean} [show_from] - Prefix "From" when a product's variants have different prices
+
+  @example
+  {% render 'price', target: product, show_from: true %}
+  {% render 'price', target: product.selected_or_first_available_variant %}
+{% enddoc %}
+
+{% liquid
+  assign price = target.price
+  assign price_formatted = price | money
+  assign compare_at = target.compare_at_price
+  assign on_sale = false
+  if compare_at > price
+    assign on_sale = true
+  endif
+%}
+
+<div class="price{% if on_sale %} price--on-sale{% endif %}">
+  {% if on_sale %}
+    <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
+  {% endif %}
+
+  <span class="price__current">
+    {%- if show_from and target.price_varies -%}
+      {{ 'products.from_price_html' | t: price: price_formatted }}
+    {%- else -%}
+      {{ price_formatted }}
+    {%- endif -%}
+  </span>
+
+  {% if on_sale %}
+    <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_at | money }}</s>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .price--on-sale .price__current {
+    color: var(--color-sale);
+  }
+
+  .price__compare {
+    color: var(--color-muted);
+    font-size: 0.9em;
+  }
+{% endstylesheet %}

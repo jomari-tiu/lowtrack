@@ -1,47 +1,697 @@
 {% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
+  Collection page: title, filters + sort, active filter chips, product grid, pagination.
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+  How filtering works (Storefront filtering):
+  - `collection.filters` lists the filters the merchant turned on in the
+    Search & Discovery app (availability, price, product type, metafields...).
+  - Each filter value has a `param_name` and `value`, e.g. filter.p.m.custom.fit=Wide.
+    Put them in a GET form and Shopify filters `collection.products` on the server.
+  - Without JS, that's the whole feature: tick boxes → press Apply → page reloads.
+  - With JS, <collection-filters> sends the same query to the Section Rendering API
+    (?section_id=...) and swaps in the new results, without a reload.
 {% endcomment %}
 
-<h1>{{ collection.title }}</h1>
+<div class="section collection" style="--columns: {{ section.settings.columns }};">
+  <div class="collection__header">
+    <h1>{{ collection.title }}</h1>
+    {% if collection.description != blank %}
+      <div class="collection__description rte">{{ collection.description }}</div>
+    {% endif %}
+  </div>
 
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
+  {% paginate collection.products by section.settings.products_per_page %}
+    <collection-filters data-section-id="{{ section.id }}">
+      {% # Everything inside data-filters-root is re-rendered by Liquid on every change %}
+      <div data-filters-root>
+        <form class="filters" method="get" data-filter-form>
+          <div class="filters__bar">
+            {% if section.settings.enable_filtering %}
+              {% for filter in collection.filters %}
+                {% liquid
+                  assign active_count = filter.active_values.size
+                  if filter.type == 'price_range'
+                    assign active_count = 0
+                    if filter.min_value.value != null or filter.max_value.value != null
+                      assign active_count = 1
+                    endif
+                  endif
+                %}
+                <details class="filter" data-filter-id="{{ filter.param_name | escape }}">
+                  <summary class="filter__toggle eyebrow">
+                    {{ filter.label | escape }}
+                    {% if active_count > 0 %}
+                      <span class="filter__badge">{{ active_count }}</span>
+                    {% endif %}
+                    <span class="filter__caret" aria-hidden="true"></span>
+                  </summary>
+
+                  <div class="filter__panel">
+                    {% case filter.type %}
+                      {% when 'list', 'boolean' %}
+                        <fieldset class="filter__options">
+                          <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+                          {% for value in filter.values %}
+                            {% liquid
+                              assign input_id = 'Filter-' | append: section.id | append: '-' | append: filter.param_name | append: '-' | append: forloop.index | handleize
+                              assign disabled = false
+                              if value.count == 0 and value.active == false
+                                assign disabled = true
+                              endif
+                            %}
+                            <label class="filter__option{% if disabled %} is-disabled{% endif %}" for="{{ input_id }}">
+                              <input
+                                type="checkbox"
+                                id="{{ input_id }}"
+                                name="{{ value.param_name }}"
+                                value="{{ value.value }}"
+                                {% if value.active %}
+                                  checked
+                                {% endif %}
+                                {% if disabled %}
+                                  disabled
+                                {% endif %}
+                              >
+                              <span class="filter__check" aria-hidden="true"></span>
+                              <span class="filter__label">{{ value.label | escape }}</span>
+                              <span class="filter__count">{{ value.count }}</span>
+                            </label>
+                          {% endfor %}
+                        </fieldset>
+
+                      {% when 'price_range' %}
+                        {% liquid
+                          # Values come in cents (subunits); the inputs take whole amounts
+                          assign range_max = filter.range_max | money_without_currency | remove: ','
+                          assign min_input = ''
+                          assign max_input = ''
+                          if filter.min_value.value != null
+                            assign min_input = filter.min_value.value | money_without_currency | remove: ','
+                          endif
+                          if filter.max_value.value != null
+                            assign max_input = filter.max_value.value | money_without_currency | remove: ','
+                          endif
+                        %}
+                        <div class="filter__price">
+                          <label>
+                            <span class="eyebrow">{{ 'collections.filters.from' | t }}</span>
+                            <span class="filter__money">
+                              {{ cart.currency.symbol }}
+                              <input
+                                class="field"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                max="{{ range_max }}"
+                                placeholder="0"
+                                name="{{ filter.min_value.param_name }}"
+                                value="{{ min_input }}"
+                              >
+                            </span>
+                          </label>
+                          <label>
+                            <span class="eyebrow">{{ 'collections.filters.to' | t }}</span>
+                            <span class="filter__money">
+                              {{ cart.currency.symbol }}
+                              <input
+                                class="field"
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                max="{{ range_max }}"
+                                placeholder="{{ range_max }}"
+                                name="{{ filter.max_value.param_name }}"
+                                value="{{ max_input }}"
+                              >
+                            </span>
+                          </label>
+                        </div>
+                    {% endcase %}
+                  </div>
+                </details>
+              {% endfor %}
+            {% endif %}
+
+            <div class="filters__sort">
+              <label class="eyebrow" for="SortBy-{{ section.id }}">{{ 'collections.sort_by' | t }}</label>
+              <select id="SortBy-{{ section.id }}" class="field" name="sort_by">
+                {% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+                {% for option in collection.sort_options %}
+                  <option
+                    value="{{ option.value }}"
+                    {% if option.value == sort_by %}
+                      selected
+                    {% endif %}
+                  >
+                    {{ option.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          {% # Without JS there's nothing listening for changes, so show a real submit button %}
+          <noscript>
+            <button class="button" type="submit">{{ 'collections.filters.apply' | t }}</button>
+          </noscript>
+        </form>
+
+        <div class="filters__status">
+          <p class="filters__count" role="status">
+            {{ 'collections.product_count' | t: count: collection.products_count }}
+          </p>
+
+          {% # Active filters as chips. Each one is a plain link to the same page without that filter. %}
+          {% capture chips %}
+            {%- for filter in collection.filters -%}
+              {%- if filter.type == 'price_range' -%}
+                {%- if filter.min_value.value != null or filter.max_value.value != null -%}
+                  {%- liquid
+                    assign price_from = filter.min_value.value | default: 0 | money
+                    assign price_to = filter.max_value.value | default: filter.range_max | money
+                  -%}
+                  <a class="chip" href="{{ filter.url_to_remove }}" data-filter-link>
+                    {{- price_from }} – {{ price_to -}}
+                    <span class="chip__x" aria-hidden="true">&times;</span>
+                    <span class="visually-hidden">{{ 'collections.filters.remove' | t }}</span>
+                  </a>
+                {%- endif -%}
+              {%- else -%}
+                {%- for value in filter.active_values -%}
+                  <a class="chip" href="{{ value.url_to_remove }}" data-filter-link>
+                    {{- filter.label | escape }}: {{ value.label | escape -}}
+                    <span class="chip__x" aria-hidden="true">&times;</span>
+                    <span class="visually-hidden">{{ 'collections.filters.remove' | t }}</span>
+                  </a>
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {% endcapture %}
+
+          {% if chips != blank %}
+            <div class="filters__chips">
+              {{ chips }}
+              <a class="filters__clear link-underline" href="{{ collection.url }}?sort_by={{ sort_by }}" data-filter-link>
+                {{- 'collections.filters.clear_all' | t -}}
+              </a>
+            </div>
+          {% endif %}
         </div>
       </div>
-    {% endfor %}
 
-    {{ paginate | default_pagination }}
+      <div class="collection__results" data-collection-results>
+        <ul class="product-grid" role="list">
+          {% for product in collection.products %}
+            <li>{% render 'product-card', product: product, index: forloop.index %}</li>
+          {% else %}
+            <li class="collection__empty">
+              {% if chips != blank %}
+                <p>{{ 'collections.filters.no_results' | t }}</p>
+                <a class="button" href="{{ collection.url }}" data-filter-link>{{ 'collections.filters.clear_all' | t }}</a>
+              {% else %}
+                {{ 'collections.empty' | t }}
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if paginate.pages > 1 %}
+          <nav class="pagination" aria-label="{{ 'collections.pagination' | t }}">
+            {{ paginate | default_pagination: next: '&rarr;', previous: '&larr;' }}
+          </nav>
+        {% endif %}
+      </div>
+    </collection-filters>
   {% endpaginate %}
 </div>
 
 {% stylesheet %}
-  .collection-products {
+  .collection__header {
+    margin-bottom: 2rem;
+  }
+
+  .collection__description {
+    max-width: 65ch;
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+
+  /* --- Filter bar: one row of pills, sort on the right --- */
+  .filters__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-foreground);
+  }
+
+  .filter {
+    position: relative;
+  }
+
+  .filter__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: border-color 0.2s;
+  }
+
+  .filter__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .filter__toggle:hover,
+  .filter[open] .filter__toggle {
+    border-color: var(--color-foreground);
+  }
+
+  .filter__badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.3rem;
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-size: 0.65rem;
+    letter-spacing: 0;
+  }
+
+  .filter__caret {
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: -0.2rem;
+    border-right: 1.5px solid currentcolor;
+    border-bottom: 1.5px solid currentcolor;
+    transform: rotate(45deg);
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .filter[open] .filter__caret {
+    margin-top: 0.2rem;
+    transform: rotate(-135deg);
+  }
+
+  .filter__panel {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    z-index: 5;
+    min-width: 15rem;
+    max-height: 22rem;
+    overflow-y: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--color-foreground);
+    background-color: var(--color-background);
+    animation: filter-panel-in 0.35s var(--ease-out);
+  }
+
+  @keyframes filter-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.4rem);
+    }
+  }
+
+  .filter__options {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .filter__option {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.5rem;
+    cursor: pointer;
+  }
+
+  .filter__option:hover {
+    background-color: var(--color-surface);
+  }
+
+  .filter__option.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .filter__option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Square check box: fills with the accent and shows a tick when checked */
+  .filter__check {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--color-foreground);
+    transition: background-color 0.2s;
+  }
+
+  .filter__option input:checked + .filter__check {
+    background-color: var(--color-accent);
+  }
+
+  .filter__option input:checked + .filter__check::after {
+    content: '';
+    position: absolute;
+    left: 0.3rem;
+    top: 0.08rem;
+    width: 0.3rem;
+    height: 0.55rem;
+    border-right: 1.5px solid var(--color-accent-text);
+    border-bottom: 1.5px solid var(--color-accent-text);
+    transform: rotate(45deg);
+  }
+
+  .filter__option input:focus-visible + .filter__check {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .filter__count {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter__price {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  .filter__price label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .filter__money {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .filter__money .field {
+    min-height: 2.5rem;
+    padding-inline: 0.6rem;
+  }
+
+  .filters__sort {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+
+  .filters__sort .field {
+    width: auto;
+    min-height: 2.5rem;
+  }
+
+  /* --- Count + active chips --- */
+  .filters__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .filters__count {
+    color: var(--color-muted);
+  }
+
+  .filters__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.8rem;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+
+  .chip:hover {
+    background-color: var(--color-sale);
+  }
+
+  .chip__x {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .filters__clear {
+    color: inherit;
+    font-size: 0.8rem;
+  }
+
+  /* --- Results --- */
+  .collection__results {
+    transition: opacity 0.25s;
+  }
+
+  collection-filters.is-loading .collection__results {
+    opacity: 0.4;
+  }
+
+  .collection__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    grid-column: 1 / -1;
+    padding: 4rem 0;
+    text-align: center;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 3rem;
+  }
+
+  .pagination span,
+  .pagination a {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    text-decoration: none;
+  }
+
+  .pagination .current {
+    border-bottom: 2px solid currentcolor;
+  }
+
+  /* Phones: panels open full width under the bar instead of floating */
+  @media (max-width: 749px) {
+    .filter {
+      position: static;
+    }
+
+    .filters__bar {
+      position: relative;
+    }
+
+    .filter__panel {
+      left: 0;
+      right: 0;
+    }
+
+    .filters__sort {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .filters__sort .field {
+      flex: 1;
+    }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  class CollectionFilters extends HTMLElement {
+    connectedCallback() {
+      this.sectionId = this.dataset.sectionId;
+      this.timer = null;
+      this.controller = null;
+
+      // Checkboxes and sort update right away; price inputs wait until typing stops
+      this.addEventListener('change', (event) => {
+        if (!event.target.closest('[data-filter-form]')) return;
+        const delay = event.target.type === 'number' ? 600 : 0;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.applyForm(), delay);
+      });
+
+      // Enter in a price input: don't reload the page, just apply
+      this.addEventListener('submit', (event) => {
+        event.preventDefault();
+        this.applyForm();
+      });
+
+      // Chips, "Clear all" and pagination are links: load them in place too
+      this.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-filter-link], .pagination a');
+        if (!link) return;
+        event.preventDefault();
+        const url = new URL(link.href);
+        this.render(url.searchParams, { scroll: link.closest('.pagination') !== null });
+      });
+
+      // Only one panel open at a time
+      this.addEventListener('toggle', (event) => {
+        if (!event.target.open) return;
+        this.querySelectorAll('details[open]').forEach((details) => {
+          if (details !== event.target) details.open = false;
+        });
+      }, true); // 'toggle' doesn't bubble, so listen in the capture phase
+
+      // Click outside or Esc closes the open panel
+      this.onDocumentClick = (event) => {
+        if (!event.target.closest('.filter')) this.closePanels();
+      };
+      this.onKeydown = (event) => {
+        if (event.key === 'Escape') this.closePanels(true);
+      };
+      document.addEventListener('click', this.onDocumentClick);
+      document.addEventListener('keydown', this.onKeydown);
+
+      // Back / forward buttons: re-render whatever the URL says
+      this.onPopState = () => this.render(new URLSearchParams(window.location.search), { push: false });
+      window.addEventListener('popstate', this.onPopState);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('click', this.onDocumentClick);
+      document.removeEventListener('keydown', this.onKeydown);
+      window.removeEventListener('popstate', this.onPopState);
+    }
+
+    closePanels(focusToggle = false) {
+      this.querySelectorAll('details[open]').forEach((details) => {
+        details.open = false;
+        if (focusToggle) details.querySelector('summary').focus();
+      });
+    }
+
+    applyForm() {
+      const formData = new FormData(this.querySelector('[data-filter-form]'));
+      const params = new URLSearchParams();
+      for (const [key, value] of formData) {
+        // Skip empty price boxes, otherwise "price.gte=" counts as an active filter
+        if (value !== '') params.append(key, value);
+      }
+      this.render(params);
+    }
+
+    // Ask Shopify to render ONLY this section for the given filters, then swap it in
+    async render(params, { push = true, scroll = false } = {}) {
+      params.delete('section_id');
+      params.delete('page_id');
+      const query = params.toString();
+
+      // Remember which panel was open and what had focus, because the HTML is replaced
+      const openId = this.querySelector('details[open]')?.dataset.filterId;
+      const focusedId = document.activeElement?.id;
+
+      this.controller?.abort();
+      this.controller = new AbortController();
+      this.classList.add('is-loading');
+
+      try {
+        const response = await fetch(
+          `${window.location.pathname}?${query}${query ? '&' : ''}section_id=${this.sectionId}`,
+          { signal: this.controller.signal }
+        );
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+        ['[data-filters-root]', '[data-collection-results]'].forEach((selector) => {
+          const fresh = html.querySelector(selector);
+          if (fresh) this.querySelector(selector).replaceWith(fresh);
+        });
+
+        if (openId) {
+          const details = [...this.querySelectorAll('details[data-filter-id]')].find((d) => d.dataset.filterId === openId);
+          if (details) details.open = true;
+        }
+        if (focusedId) document.getElementById(focusedId)?.focus();
+
+        // Keep the URL in sync so the filtered page can be shared, bookmarked or reloaded
+        if (push) {
+          const url = `${window.location.pathname}${query ? `?${query}` : ''}`;
+          window.history.pushState({}, '', url);
+        }
+
+        if (scroll) this.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (error) {
+        if (error.name !== 'AbortError') console.error(error);
+      } finally {
+        this.classList.remove('is-loading');
+      }
+    }
+  }
+
+  if (!customElements.get('collection-filters')) customElements.define('collection-filters', CollectionFilters);
+{% endjavascript %}
 
 {% schema %}
 {
   "name": "t:general.collection",
-  "settings": []
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable filtering",
+      "info": "Choose which filters appear with the Shopify Search & Discovery app",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "label": "Products per page",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 4
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
 }
 {% endschema %}

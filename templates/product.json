@@ -1,20 +1,66 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "product",
+      "blocks": {
+        "title": {
+          "type": "product-title",
+          "settings": {
+            "show_vendor": true,
+            "size": "medium"
+          }
+        },
+        "price": {
+          "type": "product-price",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy-buttons",
+          "settings": {
+            "show_quantity": true,
+            "show_dynamic_checkout": true
+          }
+        },
+        "description": {
+          "type": "product-description",
+          "settings": {
+            "collapsible": false
+          }
+        },
+        "setup": {
+          "type": "complete-the-setup",
+          "settings": {
+            "heading": "Complete the kit",
+            "limit": 3,
+            "fallback_collection": "accessories"
+          }
+        },
+        "fit": {
+          "type": "fit-card",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "buy_buttons",
+        "setup",
+        "fit",
+        "description"
+      ],
       "settings": {}
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "kicker": "Same track, different lane",
+        "heading": "You might also like",
+        "limit": 4
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "related"
   ]
 }

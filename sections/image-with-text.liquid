@@ -1,0 +1,195 @@
+{% comment %}
+  Brand story: a tall image that drifts inside its frame (parallax), next to a
+  column of theme blocks (label, heading, text, stats row, button by default).
+{% endcomment %}
+
+<section class="section story {{ section.settings.layout }}">
+  <div class="story__media" data-reveal>
+    <div class="story__media-layer" data-parallax="0.12" style="--parallax-scale: 1.25;">
+      {% if section.settings.image %}
+        {{
+          section.settings.image
+          | image_url: width: 1600
+          | image_tag:
+            loading: 'lazy',
+            widths: '600, 900, 1200, 1600',
+            sizes: '(min-width: 990px) 50vw, 100vw',
+            alt: section.settings.image.alt
+        }}
+      {% else %}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'story__placeholder' }}
+      {% endif %}
+    </div>
+  </div>
+
+  {% # Everything beside the image is theme blocks: label, heading, text, a Row of Stat blocks, button %}
+  <div class="story__content">
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .story {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .story__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .story__media-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .story__media img,
+  .story__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .story__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 990px) {
+    .story {
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .story--image-right .story__media {
+      order: 2;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Story with stats",
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Portrait photos work best"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Image position",
+      "options": [
+        {
+          "value": "story--image-left",
+          "label": "Left"
+        },
+        {
+          "value": "story--image-right",
+          "label": "Right"
+        }
+      ],
+      "default": "story--image-left"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Story with stats",
+      "category": "Story",
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Since 1977</p>",
+            "style": "eyebrow",
+            "muted": false
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Cut on\nthe cinder",
+            "size": "section",
+            "tag": "h2",
+            "parallax": false
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Every model starts in our archive of track spikes and trainers from 1977 to 1989. We keep the lines, swap in modern foam and rubber, and test every pair on the oval.</p>",
+            "style": "lead",
+            "muted": true
+          }
+        },
+        "stats": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 0,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "stat-1": {
+              "type": "stat",
+              "settings": {
+                "value": "14",
+                "label": "Archive models"
+              }
+            },
+            "stat-2": {
+              "type": "stat",
+              "settings": {
+                "value": "120+",
+                "label": "Club runners"
+              }
+            },
+            "stat-3": {
+              "type": "stat",
+              "settings": {
+                "value": "100%",
+                "label": "Recycled boxes"
+              }
+            }
+          },
+          "block_order": [
+            "stat-1",
+            "stat-2",
+            "stat-3"
+          ]
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Our archive",
+            "style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "stats",
+        "button"
+      ]
+    }
+  ]
+}
+{% endschema %}

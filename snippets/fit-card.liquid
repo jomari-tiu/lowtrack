@@ -1,0 +1,188 @@
+{% doc %}
+  Fit card for a shoe, built from product metafields (namespace "custom"),
+  laid out like a spec card from an old running-shoe catalog.
+  Each row only shows when its metafield has a value; the whole card is skipped
+  when none do (socks, laces and gift cards show nothing).
+
+  Metafield definitions (Settings → Custom data → Products):
+  - custom.fit           Single line text (choices: Narrow, Standard, Wide)
+  - custom.heel_drop     Integer, millimetres
+  - custom.weight        Integer, grams (one shoe, US men's 9)
+  - custom.upper         Single line text, e.g. "Suede and nylon mesh"
+  - custom.archive_year  Integer, the year the original design is from
+
+  @param {product} product - The product whose fit card to show
+
+  @example
+  {% render 'fit-card', product: product %}
+{% enddoc %}
+
+{% liquid
+  # `.value` turns the stored metafield into a normal Liquid value:
+  # integer → number, single line text → string.
+  assign specs = product.metafields.custom
+  assign fit = specs.fit.value
+  assign heel_drop = specs.heel_drop.value
+  assign weight = specs.weight.value
+  assign upper = specs.upper.value
+  assign archive_year = specs.archive_year.value
+
+  capture rows
+    if fit != blank
+      echo 'show'
+    endif
+    if heel_drop != blank
+      echo 'show'
+    endif
+    if weight != blank
+      echo 'show'
+    endif
+    if upper != blank
+      echo 'show'
+    endif
+    if archive_year != blank
+      echo 'show'
+    endif
+  endcapture
+%}
+
+{% if rows != blank %}
+  <section class="fit-card" aria-labelledby="FitCard-{{ product.id }}">
+    <div class="fit-card__head">
+      <h2 id="FitCard-{{ product.id }}" class="fit-card__title eyebrow">{{ 'products.fit.title' | t }}</h2>
+      {% if archive_year != blank %}
+        <p class="fit-card__archive eyebrow">{{ 'products.fit.archive' | t: year: archive_year }}</p>
+      {% endif %}
+    </div>
+
+    <dl class="fit-card__rows">
+      {% if fit != blank %}
+        <div class="fit-card__row">
+          <dt class="eyebrow">{{ 'products.fit.fit' | t }}</dt>
+          <dd>
+            {% # Three positions; the shoe's fit is the lit one. Screen readers get the word. %}
+            <span class="fit-scale" role="img" aria-label="{{ fit | escape }}">
+              {% assign fit_options = 'Narrow,Standard,Wide' | split: ',' %}
+              {% for option in fit_options %}
+                <span class="fit-scale__step{% if option == fit %} is-on{% endif %}" aria-hidden="true">
+                  {{- option -}}
+                </span>
+              {% endfor %}
+            </span>
+          </dd>
+        </div>
+      {% endif %}
+
+      {% if heel_drop != blank %}
+        <div class="fit-card__row">
+          <dt class="eyebrow">{{ 'products.fit.heel_drop' | t }}</dt>
+          <dd class="fit-card__number">{{ 'products.fit.mm' | t: value: heel_drop }}</dd>
+        </div>
+      {% endif %}
+
+      {% if weight != blank %}
+        <div class="fit-card__row">
+          <dt class="eyebrow">{{ 'products.fit.weight' | t }}</dt>
+          <dd class="fit-card__number">
+            {{ 'products.fit.grams' | t: value: weight }}
+            <span class="fit-card__note">{{ 'products.fit.weight_note' | t }}</span>
+          </dd>
+        </div>
+      {% endif %}
+
+      {% if upper != blank %}
+        <div class="fit-card__row">
+          <dt class="eyebrow">{{ 'products.fit.upper' | t }}</dt>
+          <dd>{{ upper | escape }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .fit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .fit-card__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .fit-card__title,
+  .fit-card__archive {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .fit-card__rows {
+    margin: 0;
+    border-top: 1px solid var(--color-foreground);
+  }
+
+  .fit-card__row {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* The description below already draws a top border: avoid a double line */
+  .fit-card__row:last-child {
+    border-bottom: 0;
+  }
+
+  .fit-card__row dt {
+    color: var(--color-muted);
+  }
+
+  .fit-card__row dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  /* Split-time style numbers: digits line up */
+  .fit-card__number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fit-card__note {
+    margin-left: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  /* Fit scale: three lane boxes, the shoe's fit filled in */
+  .fit-scale {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 18rem;
+    border: 1px solid var(--color-foreground);
+  }
+
+  .fit-scale__step {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .fit-scale__step + .fit-scale__step {
+    border-left: 1px solid var(--color-foreground);
+  }
+
+  .fit-scale__step.is-on {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+{% endstylesheet %}
