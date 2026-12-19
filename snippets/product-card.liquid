@@ -1,6 +1,8 @@
 {% doc %}
-  A product card for grids and rails: image (second image swaps in on hover),
-  a "View product" label that slides up, title + price row, badges.
+  A product card for grids and rails, styled as a tile from a track meet:
+  rounded surface card, lane lines behind the shoe, the model number on a race
+  bib, title in the slanted heading face, colorway count and a mono price.
+  The second image swaps in on hover and a lane-marker arrow turns to point at you.
   Pass no product to render a placeholder card (used in the theme editor).
 
   @param {product} [product] - The product to render
@@ -17,6 +19,7 @@
   endif
   assign second_image = product.images[1]
   assign image_alt = product.featured_media.alt | default: product.title
+  assign colorways = product.options_by_name['Color'].values.size | default: 0
   assign show_hover_image = false
   if settings.card_show_second_image and second_image
     assign show_hover_image = true
@@ -25,15 +28,17 @@
 
 <div class="product-card">
   {% if product == blank %}
-    <div class="product-card__media">
-      {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
-    </div>
-    <div class="product-card__info">
-      <p class="product-card__title">{{ 'products.placeholder_title' | t }}</p>
-      <p>{{ 1999 | money }}</p>
+    <div class="product-card__tile">
+      <div class="product-card__media">
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+      </div>
+      <div class="product-card__info">
+        <p class="product-card__title">{{ 'products.placeholder_title' | t }}</p>
+        <p class="price">{{ 1999 | money }}</p>
+      </div>
     </div>
   {% else %}
-    <a class="product-card__link" href="{{ product.url }}">
+    <a class="product-card__tile product-card__link" href="{{ product.url }}">
       <div class="product-card__media{% if show_hover_image %} product-card__media--hover{% endif %}">
         {% if product.featured_media %}
           {{
@@ -64,36 +69,62 @@
           {% endif %}
         </div>
 
-        <span class="product-card__cta eyebrow" aria-hidden="true">
-          {{ 'products.view' | t }} <span>&rarr;</span>
-        </span>
+        <div class="product-card__bib">
+          {% render 'bib', product: product %}
+        </div>
       </div>
 
       <div class="product-card__info">
-        <div>
+        <div class="product-card__text">
           {% if settings.card_show_vendor %}
             <p class="product-card__vendor eyebrow">{{ product.vendor }}</p>
           {% endif %}
           <p class="product-card__title">{{ product.title | escape }}</p>
+          {% if colorways > 1 %}
+            <p class="product-card__colorways eyebrow">{{ 'products.colorways' | t: count: colorways }}</p>
+          {% endif %}
         </div>
-        {% render 'price', target: product, show_from: true %}
+        <div class="product-card__end">
+          {% render 'price', target: product, show_from: true %}
+          <span class="product-card__arrow" aria-hidden="true">&rarr;</span>
+        </div>
       </div>
     </a>
   {% endif %}
 </div>
 
 {% stylesheet %}
-  .product-card__link {
-    display: block;
-    text-decoration: none;
+  .product-card {
+    height: 100%;
   }
 
+  .product-card__tile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.6rem;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+
+  /* The shoe sits on a little patch of track: paper lane lines over cinder-tinted paper */
   .product-card__media {
     position: relative;
     aspect-ratio: var(--card-image-ratio);
     overflow: hidden;
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface);
+    border-radius: calc(var(--radius-card) - 0.6rem);
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(20% - 1px),
+        rgb(255 255 255 / 0.55) calc(20% - 1px) 20%
+      ),
+      color-mix(in srgb, var(--color-accent) 9%, var(--color-background));
   }
 
   .product-card__media img,
@@ -118,42 +149,21 @@
     left: 0.75rem;
   }
 
-  /* "View product" bar that slides up from the bottom edge */
-  .product-card__cta {
+  .product-card__bib {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    justify-content: space-between;
-    padding: 0.9rem 1rem;
-    background-color: var(--color-accent);
-    color: var(--color-accent-text);
-    font-weight: 600;
-    transform: translateY(101%);
+    right: 0.75rem;
+    bottom: 0.75rem;
+    transform: rotate(-3deg);
     transition: transform 0.5s var(--ease-out);
-  }
-
-  @media (hover: hover) {
-    .product-card__link:hover .product-card__media img {
-      transform: scale(1.06);
-    }
-
-    .product-card__link:hover .product-card__media--hover img + img {
-      opacity: 1;
-    }
-
-    .product-card__link:hover .product-card__cta {
-      transform: none;
-    }
   }
 
   .product-card__info {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: flex-end;
     gap: 1rem;
-    padding-top: 0.9rem;
+    flex-grow: 1;
+    padding: 1rem 0.5rem 0.4rem;
   }
 
   .product-card__vendor {
@@ -162,15 +172,86 @@
   }
 
   .product-card__title {
-    font-weight: 500;
-    line-height: 1.3;
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-style: italic;
+    font-size: 1.3rem;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .product-card__colorways {
+    margin-top: 0.4rem;
+    color: var(--color-muted);
+  }
+
+  .product-card__end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+    flex-shrink: 0;
   }
 
   .product-card__info .price {
-    flex-shrink: 0;
     flex-direction: column;
     align-items: flex-end;
     gap: 0;
-    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lane-marker arrow: sits at an angle, straightens and fills cinder on hover */
+  .product-card__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1.5px solid var(--color-foreground);
+    border-radius: 50%;
+    transform: rotate(-45deg);
+    transition:
+      transform 0.5s var(--ease-out),
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+
+  @media (hover: hover) {
+    .product-card__link:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 0 -8px var(--color-accent);
+    }
+
+    .product-card__link:hover .product-card__media img {
+      transform: scale(1.05) rotate(-2deg);
+    }
+
+    .product-card__link:hover .product-card__media--hover img + img {
+      opacity: 1;
+    }
+
+    .product-card__link:hover .product-card__bib {
+      transform: rotate(2deg) translateY(-2px);
+    }
+
+    .product-card__link:hover .product-card__arrow {
+      transform: none;
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-text);
+    }
+  }
+
+  .product-card__link:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-card__tile,
+    .product-card__media img,
+    .product-card__bib,
+    .product-card__arrow {
+      transition: none;
+    }
   }
 {% endstylesheet %}

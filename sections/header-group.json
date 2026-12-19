@@ -21,7 +21,7 @@
       "type": "header",
       "settings": {
         "menu": "main-menu",
-        "transparent_on_home": true
+        "transparent_on_home": false
       }
     }
   },

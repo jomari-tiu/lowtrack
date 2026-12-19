@@ -1,6 +1,7 @@
 {% comment %}
-  Dark footer: brand text, menu, optional newsletter, then a giant wordmark of
-  the shop name that slides up into view (data-reveal="lines").
+  Cinder-track footer: brand text, menu, optional newsletter, then the finish
+  line (eight painted lane numbers) and a giant slanted wordmark of the shop
+  name that slides up into view (data-reveal="lines").
 {% endcomment %}
 
 <footer class="site-footer full-width">
@@ -30,6 +31,16 @@
       {% endif %}
     </div>
 
+    {% # The finish line: lanes 1-8 painted on the track, decorative only %}
+    <div class="site-footer__finish" aria-hidden="true">
+      <ol class="site-footer__lanes" role="list">
+        {% for lane in (1..8) %}
+          <li style="--i: {{ forloop.index0 }};">{{ lane }}</li>
+        {% endfor %}
+      </ol>
+      <p class="site-footer__finish-label eyebrow">{{ 'footer.finish' | t }}</p>
+    </div>
+
     {% # Pass the character count to CSS so the name always fits on one line %}
     <div class="site-footer__wordmark" aria-hidden="true" style="--chars: {{ shop.name | size }};" data-reveal="lines">
       <span class="line"><span>{{ shop.name }}</span></span>
@@ -52,10 +63,60 @@
 </footer>
 
 {% stylesheet %}
+  /* The footer is the track itself: cinder red, with a fine grain */
   .site-footer {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
+    background-color: var(--color-accent);
+    background-image: radial-gradient(rgb(0 0 0 / 0.09) 1px, transparent 1.4px);
+    background-size: 5px 5px;
+    color: var(--color-accent-text);
     overflow: hidden;
+  }
+
+  .site-footer::before {
+    content: '';
+    display: block;
+    height: 6px;
+    background: var(--color-gold);
+  }
+
+  /* Finish line: lane dividers in white paint, numbers upright at the line */
+  .site-footer__finish {
+    position: relative;
+    margin: 4rem calc(var(--page-margin) * -1) 0;
+    border-bottom: 10px solid var(--color-accent-text);
+  }
+
+  .site-footer__lanes {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__lanes li {
+    display: grid;
+    place-items: end center;
+    height: clamp(4.5rem, 10vw, 8rem);
+    padding-bottom: 0.4rem;
+    border-left: 3px solid var(--color-accent-text);
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: clamp(1.75rem, 5vw, 4rem);
+    line-height: 1;
+  }
+
+  .site-footer__lanes li:last-child {
+    border-right: 3px solid var(--color-accent-text);
+  }
+
+  .site-footer .site-footer__finish-label {
+    position: absolute;
+    right: var(--page-margin);
+    bottom: -2.2rem;
+    margin: 0;
+    opacity: 1;
+    letter-spacing: 0.3em;
   }
 
   .site-footer__inner {
@@ -75,7 +136,7 @@
 
   .site-footer .eyebrow {
     margin-bottom: 1rem;
-    opacity: 0.55;
+    opacity: 0.75;
   }
 
   .site-footer__text {
@@ -97,21 +158,23 @@
   }
 
   .site-footer .field {
-    border-color: rgb(255 255 255 / 0.25);
-    color: var(--color-background);
+    border-color: rgb(255 255 255 / 0.5);
+    background-color: rgb(255 255 255 / 0.12);
+    color: var(--color-accent-text);
   }
 
-  /* Giant shop name that fills the width */
+  /* Giant slanted shop name that fills the width */
   .site-footer__wordmark {
-    margin-top: 4rem;
+    margin-top: 3.5rem;
     overflow: hidden;
   }
 
   .site-footer__wordmark .line > span {
     display: block;
     font-family: var(--font-heading--family);
-    /* Anton letters are ~0.5em wide: width ÷ (characters × 0.5) ≈ a full-width line */
-    font-size: min(26rem, calc((100vw - var(--page-margin) * 2) / (var(--chars) * 0.5)));
+    font-style: italic;
+    /* Oswald capitals are ~0.55em wide: width ÷ (characters × 0.55) ≈ a full-width line */
+    font-size: min(26rem, calc((100vw - var(--page-margin) * 2) / (var(--chars) * 0.55)));
     line-height: 0.88; /* any tighter and the reveal mask clips the letter tops */
     letter-spacing: -0.01em;
     text-transform: uppercase;
@@ -127,7 +190,7 @@
     gap: 1rem;
     margin-top: 1.5rem;
     padding-top: 1.25rem;
-    border-top: 1px solid rgb(255 255 255 / 0.2);
+    border-top: 1px solid rgb(255 255 255 / 0.3);
   }
 
   .site-footer__bottom.eyebrow {

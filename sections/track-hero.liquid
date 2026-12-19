@@ -1,0 +1,349 @@
+{% comment %}
+  Track hero: the homepage opener.
+  Left: kicker, slanted headline, text and button.
+  Right: a stadium track drawn in SVG (cinder lanes, white lane lines, lane numbers
+  at the start line) with the featured shoe standing in the infield on its race bib.
+  A gold runner dot laps lane 3 (SMIL animateMotion; hidden when the visitor
+  prefers reduced motion).
+
+  The track geometry: viewBox 640 x 400. A lane line at inset i is a stadium shape
+  whose straights always run from x=200 to x=440 and whose bends have radius 200 - i,
+  so one loop over the insets draws every line.
+{% endcomment %}
+
+{% liquid
+  assign featured = section.settings.product
+  assign hero_image = section.settings.image
+  if hero_image == blank
+    assign hero_image = featured.featured_media
+  endif
+  assign heading_lines = section.settings.heading | newline_to_br | split: '<br />'
+%}
+
+<section class="track-hero full-width">
+  <div class="track-hero__copy">
+    {% if section.settings.kicker != blank %}
+      <p class="track-hero__kicker eyebrow" data-reveal>
+        <span class="track-hero__pip" aria-hidden="true"></span>
+        {{ section.settings.kicker | escape }}
+      </p>
+    {% endif %}
+
+    <h1 class="track-hero__heading" data-reveal="lines">
+      {% for line in heading_lines %}
+        <span class="line"><span style="--i: {{ forloop.index0 }};">{{ line | strip | escape }}</span></span>
+      {% endfor %}
+    </h1>
+
+    {% if section.settings.text != blank %}
+      <div class="track-hero__text rte" data-reveal style="--i: 2;">{{ section.settings.text }}</div>
+    {% endif %}
+
+    {% if section.settings.button_label != blank %}
+      <div class="track-hero__actions" data-reveal style="--i: 3;">
+        <a class="button" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+          {{ section.settings.button_label | escape }}
+          <span class="button__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="track-hero__stage">
+    <div class="track-hero__track">
+      <svg class="track-hero__svg" viewBox="0 0 640 400" aria-hidden="true" focusable="false">
+        {% # Cinder surface, then the infield on top %}
+        <path class="track-hero__cinder" d="M200 10H440A190 190 0 0 1 440 390H200A190 190 0 0 1 200 10Z" />
+        <path class="track-hero__infield" d="M200 110H440A90 90 0 0 1 440 290H200A90 90 0 0 1 200 110Z" />
+
+        {% # Six lines make five lanes %}
+        {% for step in (0..5) %}
+          {% liquid
+            assign inset = step | times: 20 | plus: 10
+            assign radius = 200 | minus: inset
+            assign bottom = 400 | minus: inset
+          %}
+          <path class="track-hero__line" d="M200 {{ inset }}H440A{{ radius }} {{ radius }} 0 0 1 440 {{ bottom }}H200A{{ radius }} {{ radius }} 0 0 1 200 {{ inset }}Z" />
+        {% endfor %}
+
+        {% # Start line across the bottom straight, lane numbers just after it (lane 1 inside) %}
+        <line class="track-hero__start" x1="380" y1="290" x2="380" y2="390" />
+        {% for lane in (1..5) %}
+          {% assign y = lane | times: 20 | plus: 285 %}
+          <text class="track-hero__number" x="398" y="{{ y }}">{{ lane }}</text>
+        {% endfor %}
+
+        {% if section.settings.show_runner %}
+          <g class="track-hero__runner">
+            <circle r="7" class="track-hero__runner-glow" />
+            <circle r="4.5" class="track-hero__runner-dot" />
+            <animateMotion dur="{{ section.settings.lap_seconds }}s" repeatCount="indefinite" path="M440 340A140 140 0 0 0 440 60H200A140 140 0 0 0 200 340Z" />
+          </g>
+        {% endif %}
+      </svg>
+
+      <div class="track-hero__shoe">
+        {% if hero_image != blank %}
+          {{
+            hero_image
+            | image_url: width: 1400
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '480, 720, 960, 1400',
+              sizes: '(min-width: 990px) 45vw, 90vw',
+              alt: featured.title
+          }}
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'track-hero__placeholder' }}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if featured != blank %}
+      <a class="track-hero__caption" href="{{ featured.url }}">
+        <span class="eyebrow">{{ 'sections.track_hero.now_running' | t }}</span>
+        {% render 'bib', product: featured %}
+        <span class="track-hero__caption-title">{{ featured.title | escape }}</span>
+        {% render 'price', target: featured, show_from: true %}
+      </a>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .track-hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    padding: clamp(2.5rem, 6vw, 5rem) var(--page-margin) clamp(3rem, 7vw, 6rem);
+    overflow: hidden;
+  }
+
+  .track-hero__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .track-hero__pip {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+  }
+
+  .track-hero__heading {
+    font-size: calc(clamp(3.75rem, 11vw, 9.5rem) * var(--heading-scale, 1));
+    text-transform: uppercase;
+  }
+
+  /* Second line steps right, like a staggered start */
+  .track-hero__heading .line:nth-child(2) {
+    padding-left: 0.6em;
+    color: var(--color-accent);
+  }
+
+  .track-hero__text {
+    max-width: 34ch;
+    margin-top: 1.75rem;
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+
+  .track-hero__actions {
+    margin-top: 2rem;
+  }
+
+  /* --- The track --- */
+  .track-hero__track {
+    position: relative;
+    aspect-ratio: 640 / 400;
+  }
+
+  .track-hero__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .track-hero__cinder {
+    fill: var(--color-accent);
+  }
+
+  .track-hero__infield {
+    fill: var(--color-surface);
+  }
+
+  .track-hero__line,
+  .track-hero__start {
+    fill: none;
+    stroke: var(--color-accent-text);
+    stroke-width: 1.6;
+  }
+
+  .track-hero__start {
+    stroke-width: 4;
+  }
+
+  .track-hero__number {
+    fill: var(--color-accent-text);
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 15px;
+    dominant-baseline: middle;
+  }
+
+  .track-hero__runner-dot {
+    fill: var(--color-gold);
+    stroke: var(--color-foreground);
+    stroke-width: 1.5;
+  }
+
+  .track-hero__runner-glow {
+    fill: var(--color-gold);
+    opacity: 0.35;
+  }
+
+  /* The shoe stands in the infield and spills over the inner lanes */
+  .track-hero__shoe {
+    position: absolute;
+    inset: 12% 16%;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .track-hero__shoe img,
+  .track-hero__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 14px rgb(29 42 58 / 0.28));
+    transform: rotate(-6deg);
+  }
+
+  .track-hero__placeholder {
+    fill: var(--color-foreground);
+    opacity: 0.35;
+  }
+
+  /* "Now running" caption, a little results card under the track */
+  .track-hero__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    width: fit-content;
+    margin: 1.5rem auto 0;
+    padding: 0.6rem 0.6rem 0.6rem 1.25rem;
+    border: 1.5px solid var(--color-foreground);
+    border-radius: 999px;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
+
+  .track-hero__caption:hover {
+    background-color: var(--color-surface);
+  }
+
+  .track-hero__caption .eyebrow {
+    color: var(--color-accent);
+  }
+
+  .track-hero__caption-title {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-style: italic;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 990px) {
+    .track-hero {
+      grid-template-columns: 5fr 6fr;
+      gap: 3rem;
+      min-height: calc(100svh - var(--header-height));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track-hero__runner {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Track hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Label",
+      "default": "Spring 27 archive reissues"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Each line break becomes its own line. The second line is set in cinder.",
+      "default": "Run\nit back"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Track shoes from the 70s and 80s archive, rebuilt for everyday miles.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop the lineup"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Infield"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Featured shoe",
+      "info": "Stands in the infield with its race bib"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image override",
+      "info": "A cut-out shoe on a transparent background looks best. Defaults to the product's first image."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_runner",
+      "label": "Show the lapping runner",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "lap_seconds",
+      "label": "Lap time",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "unit": "s",
+      "default": 9
+    }
+  ],
+  "presets": [{ "name": "Track hero", "category": "Banners" }]
+}
+{% endschema %}

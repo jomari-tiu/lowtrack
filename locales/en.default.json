@@ -58,7 +58,12 @@
       "grams": "{{ value }} g",
       "weight_note": "one shoe, US 9",
       "upper": "Upper"
-    }
+    },
+    "colorways": {
+      "one": "{{ count }} colorway",
+      "other": "{{ count }} colorways"
+    },
+    "model_number": "Model {{ number }}"
   },
   "blog": {
     "article_comments": "Comments",
@@ -159,7 +164,8 @@
     "view_all": "See all results for “{{ terms }}”"
   },
   "footer": {
-    "about": "About"
+    "about": "About",
+    "finish": "Finish"
   },
   "not_found": {
     "eyebrow": "Error 404 — False start",
@@ -170,5 +176,16 @@
     "sign_expert": "Did not start",
     "sign_run": "Lane",
     "sign_closed": "DNS"
+  },
+  "sections": {
+    "track_hero": {
+      "now_running": "Now running"
+    },
+    "start_list": {
+      "lane": "Lane",
+      "model": "Model",
+      "colorways": "Colorways",
+      "price": "Price"
+    }
   }
 }

@@ -10,108 +10,16 @@
 {
   "sections": {
     "hero": {
-      "type": "hero",
+      "type": "track-hero",
       "settings": {
-        "overlay_opacity": 20
-      },
-      "blocks": {
-        "top": {
-          "type": "group",
-          "settings": {
-            "layout_direction": "group--horizontal",
-            "gap": 16,
-            "padding": 0,
-            "divider": false
-          },
-          "blocks": {
-            "kicker": {
-              "type": "text",
-              "settings": {
-                "text": "<p>Spring 27 — Archive reissues</p>",
-                "style": "eyebrow",
-                "muted": false
-              }
-            },
-            "meta": {
-              "type": "text",
-              "settings": {
-                "text": "<p>Made for the infield</p>",
-                "style": "eyebrow",
-                "muted": false
-              }
-            }
-          },
-          "block_order": [
-            "kicker",
-            "meta"
-          ]
-        },
-        "spacer": {
-          "type": "spacer",
-          "settings": {
-            "flexible": true,
-            "size": 32
-          }
-        },
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Run\nit back",
-            "size": "hero",
-            "tag": "h1",
-            "parallax": true
-          }
-        },
-        "bottom": {
-          "type": "group",
-          "settings": {
-            "layout_direction": "group--horizontal",
-            "gap": 48,
-            "padding": 0,
-            "divider": true
-          },
-          "blocks": {
-            "text": {
-              "type": "text",
-              "settings": {
-                "text": "<p>Track shoes from the 70s and 80s archive, rebuilt for everyday miles.</p>",
-                "style": "lead",
-                "muted": false
-              }
-            },
-            "button": {
-              "type": "button",
-              "settings": {
-                "label": "Shop the lineup",
-                "style": "primary"
-              }
-            },
-            "scroll": {
-              "type": "scroll-hint",
-              "settings": {}
-            },
-            "push": {
-              "type": "spacer",
-              "settings": {
-                "flexible": true,
-                "size": 0
-              }
-            }
-          },
-          "block_order": [
-            "text",
-            "push",
-            "button",
-            "scroll"
-          ]
-        }
-      },
-      "block_order": [
-        "top",
-        "spacer",
-        "heading",
-        "bottom"
-      ]
+        "kicker": "Spring 27 archive reissues",
+        "heading": "Run\nit back",
+        "text": "<p>Track shoes from the 70s and 80s archive, rebuilt for everyday miles.</p>",
+        "button_label": "Shop the lineup",
+        "button_link": "",
+        "show_runner": true,
+        "lap_seconds": 9
+      }
     },
     "conditions": {
       "type": "spec-board",
@@ -163,8 +71,8 @@
     "rail": {
       "type": "featured-collection",
       "settings": {
-        "kicker": "The lineup",
-        "heading": "Built for\nthe long run",
+        "kicker": "In the paddock",
+        "heading": "Fresh off\nthe cinder",
         "products_to_show": 8
       }
     },
@@ -306,11 +214,20 @@
         "heading",
         "side"
       ]
+    },
+    "start_list": {
+      "type": "start-list",
+      "settings": {
+        "kicker": "Heat 1 start list",
+        "heading": "Toe on\nthe line",
+        "limit": 6
+      }
     }
   },
   "order": [
     "hero",
     "conditions",
+    "start_list",
     "rail",
     "collections",
     "story",

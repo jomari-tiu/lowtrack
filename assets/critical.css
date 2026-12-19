@@ -429,3 +429,156 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   LOWTRACK DESIGN LAYER
+   The shared components come from the Corduroy codebase; everything below
+   gives Lowtrack its own look. The world: a 70s–80s track meet.
+   - Rounded "track" shapes: pill buttons, oval badges, rounded cards
+   - Slanted speed headlines, like old running ads
+   - Timing-sheet labels and prices in a monospaced face
+   - The lane stripe (cinder + gold) as the recurring detail
+   ========================================================================== */
+
+:root {
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  --color-gold: #e0a82e;
+  --lane-stripe: linear-gradient(
+    to bottom,
+    var(--color-accent) 0 50%,
+    var(--color-gold) 50% 100%
+  );
+}
+
+/* Slanted, condensed headlines */
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3,
+.display {
+  font-style: italic;
+  line-height: 0.92;
+  letter-spacing: 0.004em;
+}
+
+/* Timing-sheet labels: monospaced, tighter tracking */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+/* Prices read like split times */
+.price {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* The lane stripe as a divider: <hr class="lane-stripe"> */
+.lane-stripe {
+  height: 6px;
+  border: 0;
+  background: var(--lane-stripe);
+}
+
+/* Buttons: navy pills; the cinder fill wipes in on hover */
+.button {
+  border-color: var(--color-foreground);
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.button::before {
+  background-color: var(--color-accent);
+}
+
+.button:hover {
+  color: var(--color-accent-text);
+  border-color: var(--color-accent);
+}
+
+.button--secondary {
+  background-color: transparent;
+  color: var(--color-foreground);
+}
+
+/* Arrow sits in a small circle, like a lane marker */
+.button__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: -0.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+/* Badges are ovals */
+.badge {
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.badge--sale {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* Fields: rounded, on a white "entry form" */
+.field {
+  border-color: color-mix(in srgb, var(--color-foreground) 30%, transparent);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.55);
+  padding-inline: 1.25rem;
+}
+
+::selection {
+  background-color: var(--color-gold);
+  color: var(--color-foreground);
+}
+
+/* ==========================================================================
+   Race bib: the model number tag (snippets/bib.liquid)
+   ========================================================================== */
+
+.bib {
+  --pin: radial-gradient(circle, var(--color-foreground) 0 1.6px, transparent 2.2px);
+
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem 0.4rem;
+  border: 1.5px solid var(--color-foreground);
+  border-radius: 6px;
+  background:
+    var(--pin) left 4px top 4px / 6px 6px no-repeat,
+    var(--pin) right 4px top 4px / 6px 6px no-repeat,
+    var(--pin) left 4px bottom 4px / 6px 6px no-repeat,
+    var(--pin) right 4px bottom 4px / 6px 6px no-repeat,
+    #fff;
+  color: var(--color-foreground);
+  line-height: 1;
+}
+
+.bib__prefix {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+.bib__number {
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  font-size: 1.15rem;
+  font-style: italic;
+}
