@@ -1,0 +1,50 @@
+{% doc %}
+  The "Complete the setup" list: heading with item count, then the rows.
+  Shared by the block (picks / fallback) and the section the recommendations API renders,
+  so both look the same.
+
+  @param {string} heading - Heading text
+  @param {number} count - Number of rows, shown as "3 items"
+  @param {string} rows - Rendered setup-row snippets
+
+  @example
+  {% render 'setup-list', heading: block.settings.heading, count: count, rows: rows %}
+{% enddoc %}
+
+<div class="setup__head">
+  <h2 class="setup__title">{{ heading | escape }}</h2>
+  <span class="eyebrow">{{ 'products.setup.count' | t: count: count }}</span>
+</div>
+<ol class="setup__list" role="list">
+  {{ rows }}
+</ol>
+
+{% stylesheet %}
+  .setup__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .setup__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: 1.5rem;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .setup__head .eyebrow {
+    color: var(--color-muted);
+  }
+
+  .setup__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+{% endstylesheet %}

@@ -9,12 +9,311 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
-      "settings": {}
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "overlay_opacity": 20
+      },
+      "blocks": {
+        "top": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 16,
+            "padding": 0,
+            "divider": false
+          },
+          "blocks": {
+            "kicker": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Spring 27 — Archive reissues</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            },
+            "meta": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Made for the infield</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            }
+          },
+          "block_order": [
+            "kicker",
+            "meta"
+          ]
+        },
+        "spacer": {
+          "type": "spacer",
+          "settings": {
+            "flexible": true,
+            "size": 32
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Run\nit back",
+            "size": "hero",
+            "tag": "h1",
+            "parallax": true
+          }
+        },
+        "bottom": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 48,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Track shoes from the 70s and 80s archive, rebuilt for everyday miles.</p>",
+                "style": "lead",
+                "muted": false
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop the lineup",
+                "style": "primary"
+              }
+            },
+            "scroll": {
+              "type": "scroll-hint",
+              "settings": {}
+            },
+            "push": {
+              "type": "spacer",
+              "settings": {
+                "flexible": true,
+                "size": 0
+              }
+            }
+          },
+          "block_order": [
+            "text",
+            "push",
+            "button",
+            "scroll"
+          ]
+        }
+      },
+      "block_order": [
+        "top",
+        "spacer",
+        "heading",
+        "bottom"
+      ]
+    },
+    "conditions": {
+      "type": "spec-board",
+      "blocks": {
+        "shipping": {
+          "type": "spec",
+          "settings": {
+            "label": "Shipping",
+            "value": "Free",
+            "note": "On orders over ₱5000"
+          }
+        },
+        "returns": {
+          "type": "spec",
+          "settings": {
+            "label": "Returns",
+            "value": "30 days",
+            "note": "Unworn, no questions asked"
+          }
+        },
+        "dispatch": {
+          "type": "spec",
+          "settings": {
+            "label": "Dispatch",
+            "value": "24 h",
+            "note": "Order before 2 pm"
+          }
+        },
+        "support": {
+          "type": "spec",
+          "settings": {
+            "label": "Support",
+            "value": "7 days",
+            "note": "Real runners reply"
+          }
+        }
+      },
+      "block_order": [
+        "shipping",
+        "returns",
+        "dispatch",
+        "support"
+      ],
+      "settings": {
+        "title": "Meet facts",
+        "status": "Track is open"
+      }
+    },
+    "rail": {
+      "type": "featured-collection",
+      "settings": {
+        "kicker": "The lineup",
+        "heading": "Built for\nthe long run",
+        "products_to_show": 8
+      }
+    },
+    "collections": {
+      "type": "collection-list",
+      "settings": {
+        "kicker": "Index",
+        "heading": "Shop by category",
+        "limit": 6
+      }
+    },
+    "story": {
+      "type": "image-with-text",
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Since 1977</p>",
+            "style": "eyebrow",
+            "muted": false
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Cut on\nthe cinder",
+            "size": "section",
+            "tag": "h2",
+            "parallax": false
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Every model starts in our archive of track spikes and trainers from 1977 to 1989. We keep the lines, swap in modern foam and rubber, and test every pair on the oval.</p>",
+            "style": "lead",
+            "muted": true
+          }
+        },
+        "stats": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 0,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "stat-1": {
+              "type": "stat",
+              "settings": {
+                "value": "48",
+                "label": "Archive models"
+              }
+            },
+            "stat-2": {
+              "type": "stat",
+              "settings": {
+                "value": "1,200+",
+                "label": "Club runners"
+              }
+            },
+            "stat-3": {
+              "type": "stat",
+              "settings": {
+                "value": "100%",
+                "label": "Recycled boxes"
+              }
+            }
+          },
+          "block_order": [
+            "stat-1",
+            "stat-2",
+            "stat-3"
+          ]
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Our archive",
+            "style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "stats",
+        "button"
+      ],
+      "settings": {
+        "layout": "story--image-left"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {},
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "First\nto the line",
+            "size": "display",
+            "tag": "h2",
+            "parallax": false
+          }
+        },
+        "side": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--vertical",
+            "alignment": "flex-start",
+            "gap": 24,
+            "padding": 0,
+            "divider": false
+          },
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Drops, restocks and meet notes. 10% off your first order.</p>",
+                "style": "lead",
+                "muted": false
+              }
+            },
+            "signup": {
+              "type": "newsletter-signup",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "text",
+            "signup"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "side"
+      ]
     }
   },
   "order": [
-    "main"
+    "hero",
+    "conditions",
+    "rail",
+    "collections",
+    "story",
+    "newsletter"
   ]
 }

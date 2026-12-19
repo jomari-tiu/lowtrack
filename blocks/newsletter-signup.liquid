@@ -1,0 +1,27 @@
+{% doc %}
+  Email signup form as a block. Uses the block id as the form id, so several
+  signup blocks on one page never clash.
+
+  @example
+  {% content_for 'block', type: 'newsletter-signup', id: 'signup' %}
+{% enddoc %}
+
+<div class="newsletter-signup" data-reveal {{ block.shopify_attributes }}>
+  {% render 'newsletter-form', form_id: block.id %}
+</div>
+
+{% stylesheet %}
+  .newsletter-signup {
+    width: 100%;
+    max-width: 30rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Email signup",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "Email signup", "category": "Forms" }]
+}
+{% endschema %}

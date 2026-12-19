@@ -1,0 +1,227 @@
+{% comment %}
+  Full-screen parallax hero.
+
+  The section owns the VISUALS: background image, parallax, darkening, height.
+  The CONTENT is theme blocks: by default a row of labels, a flexible spacer,
+  a big heading (with parallax drift) and a bottom row with text, button and
+  scroll hint. Merchants can reorder, remove or add blocks in the editor.
+
+  Parallax = layers moving at different speeds while you scroll:
+  the image wrapper has data-parallax="0.35" → it drifts down slower than the page.
+  The image is scaled up (--parallax-scale) so its edges never show while it moves.
+{% endcomment %}
+
+<section
+  class="hero full-width"
+  style="--overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+>
+  <div class="hero__media">
+    <div class="hero__media-layer" data-parallax="0.35" style="--parallax-scale: 1.25;">
+      {% if section.settings.image %}
+        {{
+          section.settings.image
+          | image_url: width: 3000
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '750, 1100, 1500, 2200, 3000',
+            sizes: '100vw',
+            alt: section.settings.image.alt
+        }}
+      {% else %}
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero__placeholder' }}
+      {% endif %}
+    </div>
+  </div>
+
+  {% # Blocks stack top to bottom; a flexible Spacer block pushes what follows it down %}
+  <div class="hero__content">
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .hero {
+    position: relative;
+    display: grid;
+    /* Full screen minus the announcement bar, so the button row is above the fold */
+    min-height: calc(100svh - 2.1rem);
+    overflow: hidden;
+    color: #fff;
+    background-color: #111;
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .hero__media-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero__media img,
+  .hero__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__placeholder {
+    background-color: #2a2a2a;
+    fill: #3a3a3a;
+  }
+
+  /* Gradient + flat overlay: keeps white type readable on any photo */
+  .hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(0 0 0 / 0.65), transparent 55%),
+      rgb(0 0 0 / var(--overlay-opacity));
+  }
+
+  .hero__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: calc(var(--header-height) + 2rem) var(--page-margin) 2rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Parallax hero",
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image",
+      "info": "Use a wide photo, at least 2400px wide"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "Image darkening",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Parallax hero",
+      "category": "Banners",
+      "blocks": {
+        "top": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 16,
+            "padding": 0,
+            "divider": false
+          },
+          "blocks": {
+            "kicker": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Spring 27 — Archive reissues</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            },
+            "meta": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Made for the infield</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            }
+          },
+          "block_order": [
+            "kicker",
+            "meta"
+          ]
+        },
+        "spacer": {
+          "type": "spacer",
+          "settings": {
+            "flexible": true,
+            "size": 32
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Run\nit back",
+            "size": "hero",
+            "tag": "h1",
+            "parallax": true
+          }
+        },
+        "bottom": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 48,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Track shoes from the 70s and 80s archive, rebuilt for everyday miles.</p>",
+                "style": "lead",
+                "muted": false
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop the lineup",
+                "style": "primary"
+              }
+            },
+            "scroll": {
+              "type": "scroll-hint",
+              "settings": {}
+            },
+            "push": {
+              "type": "spacer",
+              "settings": {
+                "flexible": true,
+                "size": 0
+              }
+            }
+          },
+          "block_order": [
+            "text",
+            "push",
+            "button",
+            "scroll"
+          ]
+        }
+      },
+      "block_order": [
+        "top",
+        "spacer",
+        "heading",
+        "bottom"
+      ]
+    }
+  ]
+}
+{% endschema %}

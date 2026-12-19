@@ -1,0 +1,34 @@
+{% doc %}
+  Fit card from the product's metafields (custom.fit, custom.heel_drop,
+  custom.weight, custom.upper, custom.archive_year). A thin block around the
+  snippet, so the same markup can still be rendered elsewhere through the snippet.
+
+  @example
+  {% content_for 'block', type: 'fit-card', id: 'fit' %}
+{% enddoc %}
+
+{% assign product = closest.product %}
+
+{% if product %}
+  {% # Capture first: a product without fit data outputs nothing, so we skip the wrapper too (no empty gap) %}
+  {% capture card %}{% render 'fit-card', product: product %}{% endcapture %}
+  {% if card != blank %}
+    <div class="fit-card-block" {{ block.shopify_attributes }}>{{ card }}</div>
+  {% endif %}
+{% elsif request.design_mode %}
+  {% render 'block-needs-product', block: block %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Fit card",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the product metafields custom.fit, custom.heel_drop, custom.weight, custom.upper and custom.archive_year. Hidden when a product has none."
+    }
+  ],
+  "presets": [{ "name": "Fit card", "category": "Product" }]
+}
+{% endschema %}

@@ -1,0 +1,63 @@
+{% doc %}
+  Loads the <product-recommendations> custom element. Renders no markup of its own:
+  render it once in any file that uses the element.
+
+  How the element works:
+  - data-url points at Shopify's Product Recommendations API with a section_id:
+    /recommendations/products?product_id=1&intent=related&limit=4&section_id=x
+    Shopify renders that section with `recommendations.products` filled in and returns its HTML.
+  - When the element gets near the viewport, it fetches that HTML, takes the
+    [data-recommendations-results] element out of it and swaps it in.
+  - If the response has no products (data-count="0"), whatever the server already
+    rendered stays (a fallback list, or nothing).
+
+  @example
+  {% render 'product-recommendations-loader' %}
+  <product-recommendations data-url="{{ url }}">
+    <div data-recommendations-results data-count="0"></div>
+  </product-recommendations>
+{% enddoc %}
+
+{% javascript %}
+  class ProductRecommendations extends HTMLElement {
+    connectedCallback() {
+      if (!this.dataset.url || this.loaded) return;
+
+      // Recommendations sit below the fold: only ask for them when the visitor gets close
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          this.observer.disconnect();
+          this.load();
+        },
+        { rootMargin: '0px 0px 400px 0px' }
+      );
+      this.observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+
+    async load() {
+      this.loaded = true;
+      try {
+        const response = await fetch(this.dataset.url);
+        if (!response.ok) return;
+
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const fresh = html.querySelector('[data-recommendations-results]');
+        if (!fresh || Number(fresh.dataset.count) === 0) return;
+
+        this.querySelector('[data-recommendations-results]')?.replaceWith(fresh);
+        this.classList.add('is-loaded');
+      } catch (error) {
+        // Network error: keep whatever the server rendered
+      }
+    }
+  }
+
+  if (!customElements.get('product-recommendations')) {
+    customElements.define('product-recommendations', ProductRecommendations);
+  }
+{% endjavascript %}

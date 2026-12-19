@@ -1,0 +1,37 @@
+{% comment %}
+  Not placed on any page. The "Complete the setup" block asks the Product
+  Recommendations API to render this section by its file name:
+
+    /recommendations/products?product_id=…&intent=complementary&section_id=complementary-products
+
+  Shopify fills `recommendations.products` with the complementary products set up in the
+  Search & Discovery app, and returns this HTML. The block swaps the
+  [data-recommendations-results] element below into the page.
+  Same markup as the block, so both look identical.
+{% endcomment %}
+
+{% liquid
+  assign count = 0
+  if recommendations.performed?
+    assign count = recommendations.products_count
+  endif
+%}
+
+<div data-recommendations-results data-count="{{ count }}">
+  {% if count > 0 %}
+    {% capture rows %}
+      {% for pick in recommendations.products %}
+        {% render 'setup-row', product: pick, index: forloop.index, id_prefix: 'complementary' %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign heading = 'products.setup.heading' | t %}
+    {% render 'setup-list', heading: heading, count: count, rows: rows %}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Complementary products",
+  "settings": []
+}
+{% endschema %}

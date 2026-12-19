@@ -1,0 +1,109 @@
+{% doc %}
+  One row of the collection index: number, big name, product count, arrow.
+  Includes a small thumbnail that is only shown on touch devices.
+
+  @param {collection} collection - The collection to show
+  @param {number} index - Row number (1-based), also links the row to its hover image
+  @param {string} [attributes] - block.shopify_attributes, so the theme editor can select the block
+
+  @example
+  {% render 'collection-row', collection: collection, index: 1 %}
+{% enddoc %}
+
+{% assign thumb = collection.featured_image | default: collection.products.first.featured_image %}
+
+<li class="index-row" data-hover-index="{{ index | minus: 1 }}" data-reveal {{ attributes }}>
+  <a class="index-row__link" href="{{ collection.url }}">
+    <span class="index-row__num eyebrow">{{ index | prepend: '0' | slice: -2, 2 }}</span>
+    <span class="index-row__thumb">
+      {% if thumb %}
+        {{ thumb | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+      {% endif %}
+    </span>
+    <span class="index-row__title">{{ collection.title | escape }}</span>
+    <span class="index-row__count eyebrow">
+      {{- 'collections.product_count' | t: count: collection.products_count -}}
+    </span>
+    <span class="index-row__arrow" aria-hidden="true">&nearr;</span>
+  </a>
+</li>
+
+{% stylesheet %}
+  .index-row {
+    border-bottom: 1px solid var(--color-foreground);
+    transition: opacity 0.4s var(--ease-out);
+  }
+
+  .index-row__link {
+    display: grid;
+    grid-template-columns: 2.5rem auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    text-decoration: none;
+  }
+
+  .index-row__thumb {
+    width: 3.25rem;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .index-row__thumb {
+    mix-blend-mode: multiply; /* same white-background removal for the mobile thumbnail */
+  }
+
+  .index-row__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .index-row__title {
+    font-family: var(--font-heading--family);
+    font-size: clamp(2rem, 6vw, 5.5rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .index-row__count {
+    display: none;
+    color: var(--color-muted);
+  }
+
+  .index-row__arrow {
+    font-size: 1.5rem;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .index-row__link:hover .index-row__title {
+    transform: translateX(1.5rem);
+  }
+
+  .index-row__link:hover .index-row__arrow {
+    transform: rotate(45deg);
+  }
+
+  @media (min-width: 750px) {
+    .index-row__link {
+      grid-template-columns: 4rem auto 1fr auto auto;
+      gap: 2rem;
+    }
+
+    .index-row__count {
+      display: block;
+    }
+  }
+
+  /* Desktop with a mouse: the floating preview replaces the inline thumbnail */
+  @media (hover: hover) and (min-width: 990px) {
+    .motion-ok .index-row__thumb {
+      display: none;
+    }
+
+    .motion-ok .index-row__link {
+      grid-template-columns: 4rem 1fr auto auto;
+    }
+  }
+{% endstylesheet %}

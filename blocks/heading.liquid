@@ -1,0 +1,95 @@
+{% doc %}
+  Big condensed heading. Each line of the textarea becomes its own line that
+  slides up into view (data-reveal="lines"); optional parallax drift.
+
+  @example
+  {% content_for 'block', type: 'heading', id: 'heading' %}
+{% enddoc %}
+
+{% liquid
+  assign lines = block.settings.heading | newline_to_br | split: '<br />'
+  assign tag = block.settings.tag
+%}
+
+<{{ tag }} class="heading-block heading-block--{{ block.settings.size }}" data-reveal="lines" {{ block.shopify_attributes }}>
+  {% if block.settings.parallax %}<span class="heading-block__inner" data-parallax="-0.12">{% endif %}
+  {% for line in lines %}
+    <span class="line" style="--line: {{ forloop.index0 }};"><span>{{ line | strip | escape }}</span></span>
+  {% endfor %}
+  {% if block.settings.parallax %}</span>{% endif %}
+</{{ tag }}>
+
+{% stylesheet %}
+  .heading-block__inner {
+    display: block;
+  }
+
+  .heading-block--hero {
+    font-size: calc(clamp(3.75rem, 14.5vw, 15rem) * var(--heading-scale));
+    line-height: 0.82;
+    letter-spacing: -0.01em;
+  }
+
+  .heading-block--display {
+    font-size: calc(clamp(3.5rem, 11vw, 10rem) * var(--heading-scale));
+    line-height: 0.82;
+  }
+
+  .heading-block--section {
+    font-size: calc(clamp(2.5rem, 6vw, 5.5rem) * var(--heading-scale));
+    line-height: 0.88;
+  }
+
+  .heading-block--small {
+    font-size: calc(clamp(1.75rem, 3vw, 2.5rem) * var(--heading-scale));
+    line-height: 0.95;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Heading",
+  "tag": null,
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Each line break starts a new line",
+      "default": "Run\nit back"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "hero", "label": "Hero (full width)" },
+        { "value": "display", "label": "Display" },
+        { "value": "section", "label": "Section" },
+        { "value": "small", "label": "Small" }
+      ],
+      "default": "section"
+    },
+    {
+      "type": "select",
+      "id": "tag",
+      "label": "HTML tag",
+      "info": "Use H1 once per page, usually in the hero",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "checkbox",
+      "id": "parallax",
+      "label": "Parallax drift on scroll",
+      "default": false
+    }
+  ],
+  "presets": [{ "name": "Heading", "category": "Text" }]
+}
+{% endschema %}

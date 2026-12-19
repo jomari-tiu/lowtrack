@@ -1,0 +1,200 @@
+{% comment %}
+  Pinned horizontal product rail.
+
+  Desktop: the section "pins" (position: sticky) and scrolling DOWN moves the
+  product track SIDEWAYS. motion.js makes the section as tall as the track is
+  wide, then maps scroll progress → translateX. See setupRail() in motion.js.
+
+  Mobile / reduced motion: a normal swipeable row with scroll-snap.
+
+  Falls back to "all products" until the merchant picks a collection.
+{% endcomment %}
+
+{% assign featured = section.settings.collection | default: collections.all %}
+
+<section class="rail full-width" data-hscroll>
+  <div class="rail__sticky" data-hscroll-sticky>
+    <div class="rail__track" data-hscroll-track>
+      <div class="rail__intro">
+        <p class="eyebrow" data-reveal>{{ section.settings.kicker | escape }}</p>
+        <h2 class="rail__heading" data-reveal="lines">
+          {% assign heading_lines = section.settings.heading | newline_to_br | split: '<br />' %}
+          {% for line in heading_lines %}
+            <span class="line" style="--line: {{ forloop.index0 }};"><span>{{ line | strip | escape }}</span></span>
+          {% endfor %}
+        </h2>
+        {% if featured.products_count > 0 %}
+          <a class="button button--secondary" href="{{ featured.url }}" data-reveal style="--i: 3;">
+            {{ 'general.view_all' | t }}
+            <span class="button__arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        {% endif %}
+      </div>
+
+      <ul class="rail__list" role="list">
+        {% if featured.products_count == 0 %}
+          {% for i in (1..section.settings.products_to_show) %}
+            <li class="rail__item">
+              <span class="rail__index eyebrow">{{ i | prepend: '0' | slice: -2, 2 }}</span>
+              {% render 'product-card' %}
+            </li>
+          {% endfor %}
+        {% else %}
+          {% for product in featured.products limit: section.settings.products_to_show %}
+            <li class="rail__item">
+              <span class="rail__index eyebrow">
+                {{- forloop.index | prepend: '0' | slice: -2, 2 }} /
+                {{ forloop.length | prepend: '0' | slice: -2, 2 -}}
+              </span>
+              {% render 'product-card', product: product, index: forloop.index %}
+            </li>
+          {% endfor %}
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="rail__progress" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .rail {
+    position: relative;
+    margin-block: calc(var(--section-spacing) / 2);
+  }
+
+  .rail__sticky {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rail__track {
+    display: flex;
+    gap: 1.25rem;
+    padding-inline: var(--page-margin);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .rail__intro {
+    flex: 0 0 80vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 1.5rem;
+    scroll-snap-align: start;
+  }
+
+  .rail__heading {
+    font-size: calc(clamp(3rem, 7vw, 7rem) * var(--heading-scale));
+    line-height: 0.85;
+  }
+
+  .rail__list {
+    display: flex;
+    gap: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail__item {
+    flex: 0 0 72vw;
+    scroll-snap-align: start;
+  }
+
+  .rail__index {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .rail__progress {
+    display: none;
+  }
+
+  /* Desktop + motion allowed: pin it */
+  @media (min-width: 990px) {
+    .motion-ok .rail__sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .motion-ok .rail__track {
+      overflow: visible;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .rail__intro {
+      flex-basis: 34vw;
+      padding-right: 4vw;
+    }
+
+    /* Capped by height too, so a whole card fits inside the pinned viewport */
+    .rail__item {
+      flex-basis: min(26vw, 48vh);
+    }
+
+    .motion-ok .rail__progress {
+      display: block;
+      position: absolute;
+      left: var(--page-margin);
+      right: var(--page-margin);
+      bottom: 2.5rem;
+      height: 1px;
+      background-color: var(--color-border);
+    }
+
+    .rail__progress span {
+      display: block;
+      height: 100%;
+      background-color: var(--color-foreground);
+      transform: scaleX(var(--progress, 0));
+      transform-origin: left;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product rail",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Label",
+      "default": "The lineup"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Each line break becomes its own animated line",
+      "default": "Built for\nthe long run"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Leave empty to show all products"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "label": "Products to show",
+      "default": 8
+    }
+  ],
+  "presets": [{ "name": "Product rail", "category": "Products" }]
+}
+{% endschema %}

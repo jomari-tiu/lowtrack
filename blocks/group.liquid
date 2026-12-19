@@ -1,20 +1,17 @@
 {% doc %}
-  Renders a group of blocks with configurable layout direction, gap and
-  alignment.
-
-  All settings apply to only one dimension to reduce configuration complexity.
-
-  This component is a wrapper concerned only with rendering its children in
-  the specified layout direction with appropriate padding and alignment.
+  A container for other blocks: a Column (stacked) or a Row (side by side,
+  wrapping on small screens). Optional divider line above it.
+  Groups can hold groups, so layouts nest: a hero row holding a text column, etc.
 
   @example
   {% content_for 'block', type: 'group', id: 'group' %}
 {% enddoc %}
 
 <div
-  class="group {{ block.settings.layout_direction }}"
+  class="group {{ block.settings.layout_direction }}{% if block.settings.divider %} group--divider{% endif %}"
   style="
     --padding: {{ block.settings.padding }}px;
+    --gap: {{ block.settings.gap }}px;
     --alignment: {{ block.settings.alignment }};
   "
   {{ block.shopify_attributes }}
@@ -25,28 +22,36 @@
 {% stylesheet %}
   .group {
     display: flex;
-    flex-wrap: nowrap;
-    overflow: hidden;
+    gap: var(--gap);
     width: 100%;
   }
 
   .group--horizontal {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    padding: 0 var(--padding);
+    align-items: flex-end;
+    padding-inline: var(--padding);
   }
 
   .group--vertical {
     flex-direction: column;
     align-items: var(--alignment);
-    padding: var(--padding) 0;
+    padding-block: var(--padding);
+  }
+
+  /* A thin line above the group, in a soft version of the current text color,
+     so it works on light sections and on the dark hero alike */
+  .group--divider {
+    padding-top: max(var(--padding), 1.25rem);
+    border-top: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.group",
+  "tag": null,
   "blocks": [{ "type": "@theme" }],
   "settings": [
     {
@@ -73,6 +78,16 @@
     },
     {
       "type": "range",
+      "id": "gap",
+      "label": "Gap between blocks",
+      "default": 24,
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
       "id": "padding",
       "label": "t:labels.padding",
       "default": 0,
@@ -80,6 +95,12 @@
       "max": 200,
       "step": 2,
       "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "divider",
+      "label": "Divider line above",
+      "default": false
     }
   ],
   "presets": [

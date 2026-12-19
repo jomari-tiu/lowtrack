@@ -1,0 +1,59 @@
+{% doc %}
+  One big number with a label ("1,200+" / "Club runners"). Put several in a Row
+  group with a divider for a stats bar: neighbours get a separating line.
+
+  @example
+  {% content_for 'block', type: 'stat', id: 'stat' %}
+{% enddoc %}
+
+<div class="stat-block" data-reveal {{ block.shopify_attributes }}>
+  <p class="stat-block__value display">{{ block.settings.value | escape }}</p>
+  <p class="stat-block__label eyebrow">{{ block.settings.label | escape }}</p>
+</div>
+
+{% stylesheet %}
+  .stat-block {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding-right: 1rem;
+  }
+
+  .stat-block + .stat-block {
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .stat-block__value {
+    font-size: clamp(2.25rem, 4vw, 3.75rem);
+    line-height: 1;
+  }
+
+  .stat-block__label {
+    opacity: 0.6;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Stat",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "value",
+      "label": "Value",
+      "default": "120+"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Club runners"
+    }
+  ],
+  "presets": [{ "name": "Stat", "category": "Text" }]
+}
+{% endschema %}

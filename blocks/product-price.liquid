@@ -1,0 +1,33 @@
+{% doc %}
+  Price of the selected variant. The buy-buttons block swaps the [data-price]
+  element when the customer picks another variant, so it can live anywhere
+  in the section, not just next to the buttons.
+
+  @example
+  {% content_for 'block', type: 'product-price', id: 'price' %}
+{% enddoc %}
+
+{% assign product = closest.product %}
+
+{% if product %}
+  <div class="product-price" data-price {{ block.shopify_attributes }}>
+    {% render 'price', target: product.selected_or_first_available_variant %}
+  </div>
+{% elsif request.design_mode %}
+  {% render 'block-needs-product', block: block %}
+{% endif %}
+
+{% stylesheet %}
+  .product-price .price {
+    font-size: 1.25rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Price",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "Price", "category": "Product" }]
+}
+{% endschema %}
