@@ -1,0 +1,229 @@
+{% doc %}
+  A product promo tile: centered label, headline, sub-headline and two links
+  ("Learn more" pill + "Buy" outline pill) above a big product image.
+  Used full width by the promo-tile section and two-up by the tile-grid section.
+  When a product is given, the headline, image and links fall back to it.
+
+  @param {string} [theme] - 'light', 'grey' or 'dark' (default 'light')
+  @param {string} [size] - 'hero' (full width, tall) or 'half' (default 'hero')
+  @param {product} [product] - Product to promote; fills in missing text, image and links
+  @param {string} [eyebrow] - Small accent label above the headline, e.g. "New"
+  @param {string} [heading] - Headline (defaults to the product title)
+  @param {string} [subheading] - One line under the headline
+  @param {image} [image] - Image override (defaults to the product's first image)
+  @param {string} [primary_label] - Label of the filled pill
+  @param {string} [primary_url] - Link of the filled pill (defaults to the product page)
+  @param {string} [secondary_label] - Label of the outline pill
+  @param {string} [secondary_url] - Link of the outline pill (defaults to the product page)
+  @param {boolean} [eager] - Load the image right away (for the first tile on the page)
+
+  @example
+  {% render 'promo-tile', product: section.settings.product, theme: 'dark', eyebrow: 'New' %}
+{% enddoc %}
+
+{% liquid
+  assign tile_theme = theme | default: 'light'
+  assign tile_size = size | default: 'hero'
+  assign tile_heading = heading | default: product.title
+  assign tile_image = image | default: product.featured_media
+  assign tile_primary_url = primary_url | default: product.url
+  assign tile_secondary_url = secondary_url | default: product.url
+
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+
+  assign heading_tag = 'h2'
+  if eager
+    assign heading_tag = 'h1'
+  endif
+
+  assign sizes = '(min-width: 990px) 50vw, 100vw'
+  if tile_size == 'hero'
+    assign sizes = '100vw'
+  endif
+%}
+
+<div class="promo-tile promo-tile--{{ tile_theme }} promo-tile--{{ tile_size }}">
+  <div class="promo-tile__copy" data-reveal>
+    {% if eyebrow != blank %}
+      <p class="promo-tile__eyebrow eyebrow">{{ eyebrow | escape }}</p>
+    {% endif %}
+
+    {% if tile_heading != blank %}
+      <{{ heading_tag }} class="promo-tile__heading">{{ tile_heading | escape }}</{{ heading_tag }}>
+    {% endif %}
+
+    {% if subheading != blank %}
+      <p class="promo-tile__sub">{{ subheading | escape }}</p>
+    {% endif %}
+
+    <div class="promo-tile__links">
+      {% if primary_label != blank %}
+        <a class="button" href="{{ tile_primary_url | default: routes.all_products_collection_url }}">
+          {{- primary_label | escape -}}
+        </a>
+      {% endif %}
+      {% if secondary_label != blank %}
+        <a class="button button--secondary" href="{{ tile_secondary_url | default: routes.all_products_collection_url }}">
+          {{- secondary_label | escape -}}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="promo-tile__media" data-reveal style="--i: 2;">
+    {% if tile_image != blank %}
+      {{
+        tile_image
+        | image_url: width: 2400
+        | image_tag:
+          loading: loading,
+          widths: '600, 900, 1200, 1600, 2000, 2400',
+          sizes: sizes,
+          alt: tile_heading
+      }}
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'promo-tile__placeholder' }}
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .promo-tile {
+    --tile-bg: var(--color-background);
+    --tile-fg: var(--color-foreground);
+    --tile-muted: var(--color-muted);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    height: 100%;
+    min-height: 34rem;
+    padding: 3rem 1.5rem 0;
+    background-color: var(--tile-bg);
+    color: var(--tile-fg);
+    text-align: center;
+  }
+
+  .promo-tile--grey {
+    --tile-bg: var(--color-surface);
+  }
+
+  .promo-tile--dark {
+    --tile-bg: var(--color-dark);
+    --tile-fg: var(--color-on-dark);
+    --tile-muted: var(--color-on-dark-muted);
+  }
+
+  .promo-tile__copy {
+    position: relative;
+    z-index: 1;
+    max-width: var(--text-width);
+  }
+
+  .promo-tile__eyebrow {
+    margin-bottom: 0.4rem;
+    color: var(--color-accent);
+    font-size: 0.95rem;
+  }
+
+  .promo-tile--dark .promo-tile__eyebrow {
+    color: color-mix(in srgb, var(--color-accent) 70%, #fff);
+  }
+
+  .promo-tile__heading {
+    font-size: calc(clamp(2.25rem, 5vw, 3.5rem) * var(--heading-scale));
+  }
+
+  .promo-tile__sub {
+    margin-top: 0.4rem;
+    font-size: clamp(1.15rem, 2vw, 1.6rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .promo-tile__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .promo-tile--dark .button--secondary {
+    border-color: var(--tile-fg);
+    color: var(--tile-fg);
+  }
+
+  .promo-tile--dark .button--secondary:hover {
+    background-color: var(--tile-fg);
+    color: var(--tile-bg);
+  }
+
+  .promo-tile__media {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 16rem;
+    margin-top: 1.5rem;
+  }
+
+  .promo-tile__media img,
+  .promo-tile__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+  .promo-tile__placeholder {
+    fill: currentcolor;
+    opacity: 0.18;
+  }
+
+  /* Images rise a touch more than the text, for a little depth */
+  .motion-ok .promo-tile__media[data-reveal] {
+    transform: translateY(3rem) scale(0.97);
+    transition-duration: 1.4s;
+  }
+
+  .motion-ok .promo-tile__media[data-reveal].is-visible {
+    transform: none;
+  }
+
+  .promo-tile--hero {
+    min-height: min(43rem, 92svh);
+  }
+
+  .promo-tile--hero .promo-tile__media {
+    min-height: clamp(18rem, 40vw, 32rem);
+  }
+
+  .promo-tile--hero .promo-tile__heading {
+    font-size: calc(clamp(2.75rem, 6vw, 4.5rem) * var(--heading-scale));
+  }
+
+  .promo-tile--half .promo-tile__media {
+    min-height: clamp(14rem, 28vw, 22rem);
+  }
+
+  @media (min-width: 750px) {
+    .promo-tile {
+      padding-top: 3.5rem;
+    }
+
+    .promo-tile--half {
+      min-height: 36rem;
+    }
+
+    .promo-tile--hero .promo-tile__media {
+      width: min(100%, 72rem);
+    }
+  }
+{% endstylesheet %}

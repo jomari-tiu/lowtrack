@@ -14,19 +14,27 @@
 {% endif %}
 
 {% stylesheet %}
+  /* A quiet ribbon: light grey, small centered text, link in the accent color */
   .announcement-bar {
-    padding: 0.55rem var(--page-margin);
-    background-color: var(--color-accent);
-    color: var(--color-accent-text);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    padding: 0.8rem var(--page-margin);
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    font-size: 0.85rem;
+    line-height: 1.4;
     text-align: center;
-    text-transform: uppercase;
   }
 
   .announcement-bar a {
-    color: inherit;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .announcement-bar a::after {
+    content: ' ›';
+  }
+
+  .announcement-bar a:hover {
+    text-decoration: underline;
   }
 {% endstylesheet %}
 

@@ -93,21 +93,34 @@ p:empty {
 
 /* ==========================================================================
    Base
+   Lowtrack "studio" look: quiet white and light-grey surfaces, big clean
+   headlines, pill buttons, and the shoe photography doing the talking.
    ========================================================================== */
 
 :root {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --header-height: 4.5rem;
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --header-height: 3rem;
+  /* Text column used by tiles and story sections */
+  --text-width: 46rem;
+  --radius-tile: 1.75rem;
+  --color-ink-soft: color-mix(in srgb, var(--color-foreground) 86%, var(--color-background));
+  --color-dark: #0b0b0c;
+  --color-dark-surface: #1c1c1e;
+  --color-on-dark: #f5f5f7;
+  --color-on-dark-muted: #a1a1a6;
 }
 
 body {
   font-family: var(--font-primary--family);
   font-weight: var(--font-primary--weight);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  letter-spacing: -0.011em;
   background-color: var(--color-background);
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
 
@@ -116,11 +129,11 @@ main {
 }
 
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-accent-text);
+  background-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  color: inherit;
 }
 
-/* Display type: condensed, uppercase, tight. This is the theme's personality. */
+/* Headlines: semibold, tight, sentence case */
 h1,
 h2,
 h3,
@@ -130,25 +143,34 @@ h3,
 .display {
   font-family: var(--font-heading--family);
   font-weight: var(--font-heading--weight);
-  line-height: 0.9;
-  letter-spacing: -0.005em;
-  text-transform: uppercase;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 h1,
 .h1 {
-  font-size: calc(clamp(3rem, 8vw, 7.5rem) * var(--heading-scale));
+  font-size: calc(clamp(2.75rem, 6.5vw, 5.5rem) * var(--heading-scale));
 }
 
 h2,
 .h2 {
-  font-size: calc(clamp(2.5rem, 6vw, 5.5rem) * var(--heading-scale));
+  font-size: calc(clamp(2.25rem, 5vw, 4rem) * var(--heading-scale));
 }
 
 h3,
 .h3 {
-  font-size: calc(1.6rem * var(--heading-scale));
-  line-height: 1;
+  font-size: calc(clamp(1.35rem, 2.2vw, 1.75rem) * var(--heading-scale));
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* Sub-headline under a big heading */
+.lead {
+  font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 a {
@@ -156,17 +178,21 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-foreground);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
-/* Small uppercase label used above headings, on cards, in the header */
+/* Small label above headings and on cards ("New", "Free shipping") */
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  line-height: 1.4;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.35;
+}
+
+.eyebrow--accent {
+  color: var(--color-accent);
 }
 
 .muted {
@@ -178,61 +204,46 @@ a {
 }
 
 /* ==========================================================================
-   Buttons: a fill that wipes in on hover, plus a sliding arrow
+   Buttons and links
    ========================================================================== */
 
 .button {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-height: 3.25rem;
-  padding: 0.85rem 1.75rem;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.4rem;
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-button);
   background-color: var(--color-accent);
   color: var(--color-accent-text);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.45s var(--ease-out), border-color 0.45s var(--ease-out);
-}
-
-.button::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--color-foreground);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.45s var(--ease-out);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    transform 0.25s var(--ease-out);
 }
 
 .button:hover {
-  color: var(--color-background);
-  border-color: var(--color-foreground);
+  background-color: color-mix(in srgb, var(--color-accent) 86%, #000);
+  border-color: color-mix(in srgb, var(--color-accent) 86%, #000);
 }
 
-.button:hover::before {
-  transform: scaleX(1);
-  transform-origin: left;
+.button:active {
+  transform: scale(0.98);
 }
 
+/* The arrow is optional in this look: hidden on buttons */
 .button__arrow {
-  display: inline-block;
-  transition: transform 0.45s var(--ease-out);
-}
-
-.button:hover .button__arrow {
-  transform: translateX(4px);
+  display: none;
 }
 
 .button[disabled] {
@@ -240,30 +251,74 @@ a {
   cursor: not-allowed;
 }
 
-.button[disabled]::before {
-  display: none;
-}
-
 .button--secondary {
   background-color: transparent;
-  color: var(--color-foreground);
+  color: var(--color-accent);
+}
+
+.button--secondary:hover {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* Dark pill, e.g. "Add to bag" on light grey */
+.button--dark {
   border-color: var(--color-foreground);
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.button--dark:hover {
+  border-color: var(--color-ink-soft);
+  background-color: var(--color-ink-soft);
+}
+
+.button--small {
+  min-height: 2rem;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
 }
 
 .button--full {
   width: 100%;
 }
 
-.link-underline {
-  position: relative;
+.button--large {
+  min-height: 3.5rem;
+  padding: 0.9rem 1.75rem;
+  font-size: 1.0625rem;
+}
+
+/* "Learn more ›" style text link */
+.link-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  color: var(--color-accent);
   text-decoration: none;
-  background: linear-gradient(currentcolor, currentcolor) left bottom / 100% 1px no-repeat;
-  transition: background-size 0.45s var(--ease-out);
+}
+
+.link-more::after {
+  content: '›';
+  font-size: 1.2em;
+  line-height: 1;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.link-more:hover {
+  text-decoration: underline;
+}
+
+.link-more:hover::after {
+  transform: translateX(2px);
+}
+
+.link-underline {
+  text-decoration: none;
 }
 
 .link-underline:hover {
-  background-size: 0% 1px;
-  background-position: right bottom;
+  text-decoration: underline;
 }
 
 /* ==========================================================================
@@ -274,13 +329,18 @@ a {
   width: 100%;
   min-height: 3.25rem;
   padding: 0.6rem 1rem;
-  border: 1px solid var(--color-border);
-  background-color: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 25%, transparent);
+  border-radius: var(--style-border-radius-inputs);
+  background-color: var(--color-background);
   color: var(--color-foreground);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .field:focus {
-  border-color: var(--color-foreground);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 22%, transparent);
   outline: none;
 }
 
@@ -298,7 +358,7 @@ a {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 
 /* Product grid (collection and search pages) */
@@ -306,36 +366,32 @@ a {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 2.5rem 1px;
+  gap: 1rem;
   grid-template-columns: repeat(2, 1fr);
 }
 
 @media (min-width: 990px) {
   .product-grid {
     grid-template-columns: repeat(var(--columns, 4), 1fr);
-    gap: 3.5rem 1.25rem;
+    gap: 1.25rem;
   }
 }
 
 /* ==========================================================================
-   Badges
+   Badges: small coloured words, not boxes
    ========================================================================== */
 
 .badge {
   display: inline-block;
-  padding: 0.3rem 0.55rem;
-  background-color: var(--color-foreground);
-  color: var(--color-background);
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  color: var(--color-accent);
 }
 
 .badge--sale {
-  background-color: var(--color-sale);
-  color: #fff;
+  color: var(--color-sale);
 }
 
 /* ==========================================================================
@@ -348,11 +404,11 @@ a {
 
 .motion-ok [data-reveal] {
   opacity: 0;
-  transform: translateY(2.5rem);
+  transform: translateY(1.75rem);
   transition:
     opacity 1s var(--ease-out),
-    transform 1s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 90ms);
+    transform 1.2s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 100ms);
 }
 
 .motion-ok [data-reveal].is-visible {
@@ -360,10 +416,9 @@ a {
   transform: none;
 }
 
-/* Line-by-line headline reveal: each line slides up from behind a mask */
+/* Line-by-line headline reveal: each line fades up */
 .line {
   display: block;
-  overflow: hidden;
   padding-bottom: 0.04em;
 }
 
@@ -377,12 +432,16 @@ a {
 }
 
 .motion-ok [data-reveal='lines'] .line > span {
-  transform: translateY(105%);
-  transition: transform 1.1s var(--ease-out);
-  transition-delay: calc(var(--line, 0) * 110ms + 150ms);
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition:
+    opacity 1s var(--ease-out),
+    transform 1.2s var(--ease-out);
+  transition-delay: calc(var(--line, 0) * 120ms + 100ms);
 }
 
 .motion-ok [data-reveal='lines'].is-visible .line > span {
+  opacity: 1;
   transform: none;
 }
 

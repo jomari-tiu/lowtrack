@@ -28,9 +28,32 @@
           <span class="cart-drawer__count">{{ cart.item_count }}</span>
         </h2>
         <button class="cart-drawer__close eyebrow" type="button" data-cart-close>
-          {{ 'search.close' | t }}
+          <span aria-hidden="true">&times;</span>
+          <span class="visually-hidden">{{ 'search.close' | t }}</span>
         </button>
       </div>
+
+      {% liquid
+        assign threshold = section.settings.free_shipping_threshold | times: 100
+        assign remaining = threshold | minus: cart.total_price
+        assign remaining_money = remaining | money
+        assign progress = 0
+        if threshold > 0
+          assign progress = cart.total_price | times: 100 | divided_by: threshold | at_most: 100
+        endif
+      %}
+      {% if cart.item_count > 0 and threshold > 0 %}
+        <div class="cart-drawer__shipping" style="--progress: {{ progress }}%;">
+          <p>
+            {% if remaining > 0 %}
+              {{ 'cart.free_shipping_remaining_html' | t: amount: remaining_money }}
+            {% else %}
+              {{ 'cart.free_shipping_done' | t }}
+            {% endif %}
+          </p>
+          <span class="cart-drawer__progress" aria-hidden="true"><span></span></span>
+        </div>
+      {% endif %}
 
       {% if cart.item_count == 0 %}
         <div class="cart-drawer__empty">
@@ -57,7 +80,6 @@
               </a>
 
               <div class="drawer-item__details">
-                <span class="drawer-item__index eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
                 <a class="drawer-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
                 {% unless item.product.has_only_default_variant %}
                   <p class="drawer-item__variant muted">{{ item.variant.title }}</p>
@@ -115,7 +137,7 @@
 
           {% # A plain form: posting to /cart with name="checkout" sends the customer to Shopify Checkout %}
           <form action="{{ routes.cart_url }}" method="post">
-            <button class="button button--full" type="submit" name="checkout">
+            <button class="button button--full button--large" type="submit" name="checkout">
               {{ 'cart.checkout' | t }}
               <span class="button__arrow" aria-hidden="true">&rarr;</span>
             </button>
@@ -234,7 +256,6 @@
     font-family: var(--font-heading--family);
     font-size: clamp(2.5rem, 9vw, 3.5rem);
     line-height: 0.95;
-    text-transform: uppercase;
   }
 
   .cart-drawer__items {
@@ -412,6 +433,80 @@
   .cart-add-error {
     color: var(--color-sale);
     font-size: 0.9rem;
+  }
+  /* ==== Studio look overrides ==== */
+  .cart-drawer {
+    border-radius: var(--radius-tile) 0 0 var(--radius-tile);
+  }
+
+  .cart-drawer__title {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .cart-drawer__count {
+    border-radius: 999px;
+  }
+
+  .cart-drawer__close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background-color: var(--color-surface);
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  .cart-drawer__shipping {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.1rem;
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+    font-size: 0.9rem;
+  }
+
+  .cart-drawer__progress {
+    display: block;
+    height: 0.35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+  }
+
+  .cart-drawer__progress span {
+    display: block;
+    width: var(--progress);
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--color-accent);
+    animation: progress-grow 0.9s var(--ease-out);
+  }
+
+  @keyframes progress-grow {
+    from {
+      width: 0;
+    }
+  }
+
+  .drawer-item__media {
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+  }
+
+  .drawer-item__media img {
+    object-fit: contain;
+  }
+
+  .drawer-item__title {
+    font-weight: 600;
+  }
+
+  .stepper {
+    border-radius: 999px;
   }
 {% endstylesheet %}
 
@@ -593,6 +688,14 @@
 {% schema %}
 {
   "name": "Cart drawer",
-  "settings": []
+  "settings": [
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free delivery from (in store currency)",
+      "info": "Shows a progress bar in the drawer. 0 hides it.",
+      "default": 5000
+    }
+  ]
 }
 {% endschema %}

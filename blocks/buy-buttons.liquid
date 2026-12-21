@@ -1,13 +1,16 @@
 {% doc %}
-  Variant picker, quantity, add to cart (or a sold-out label) and "Buy it now".
+  Buy area: colour swatches, a size grid, quantity stepper, "Add to bag",
+  express checkout and two reassurance lines.
 
   How variant switching works:
-  1. Options (Size, Color...) are radio buttons.
-  2. On change, JS finds the matching variant in the JSON below and sets the
-     hidden <input name="id"> (that's what the cart actually receives).
+  1. Options are radio buttons. Colour shows as swatches (hex codes from the
+     product metafield custom.color_hexes, a JSON map like {"Cinder": "#B5452B"}),
+     Size as a grid of boxes. Every other option shows as pills.
+  2. On change, JS finds the matching variant in the JSON below, sets the hidden
+     <input name="id">, greys out sizes that are sold out in the picked colour,
+     and fires "variant:change" on the section (the gallery and sticky bar listen).
   3. JS then fetches this page with ?variant=ID&section_id=... (Section Rendering API)
-     and swaps in the new [data-price] and [data-add-area]. Because it searches the
-     whole section, the Price block can sit anywhere, even above the title.
+     and swaps in the new [data-price] and [data-add-area].
 
   @example
   {% content_for 'block', type: 'buy-buttons', id: 'buy-buttons' %}
@@ -16,32 +19,78 @@
 {% assign product = closest.product %}
 
 {% if product %}
-  {% assign current_variant = product.selected_or_first_available_variant %}
+  {% liquid
+    assign current_variant = product.selected_or_first_available_variant
+    assign hexes = product.metafields.custom.color_hexes.value
+  %}
 
-  <div class="buy-buttons" {{ block.shopify_attributes }}>
+  <div class="buy-buttons" id="ProductBuy-{{ section.id }}" data-buy-anchor {{ block.shopify_attributes }}>
     {% form 'product', product, class: 'product__form' %}
       {% unless product.has_only_default_variant %}
         <variant-picker>
           {% for option in product.options_with_values %}
-            <fieldset class="product__option">
-              <legend>
-                {{ option.name }}: <span data-option-value>{{ option.selected_value }}</span>
+            {% assign option_name = option.name | downcase %}
+            <fieldset class="product__option" data-option-name="{{ option_name }}">
+              <legend class="product__option-legend">
+                <span>{{ option.name }}<span class="visually-hidden">:</span></span>
+                <span class="product__option-value" data-option-value>{{ option.selected_value }}</span>
               </legend>
-              <div class="product__option-values">
-                {% for value in option.values %}
-                  <label class="option-pill">
-                    <input
-                      type="radio"
-                      name="{{ option.name | handleize }}"
-                      value="{{ value | escape }}"
-                      {% if option.selected_value == value %}
-                        checked
-                      {% endif %}
-                    >
-                    <span>{{ value }}</span>
-                  </label>
-                {% endfor %}
-              </div>
+
+              {% case option_name %}
+                {% when 'color', 'colour' %}
+                  <div class="swatches">
+                    {% for value in option.values %}
+                      {% assign swatch = hexes[value.name] | default: value.swatch.color | default: '#C7C7CC' %}
+                      <label class="swatch" title="{{ value | escape }}">
+                        <input
+                          type="radio"
+                          name="{{ option.name | handleize }}"
+                          value="{{ value | escape }}"
+                          {% if option.selected_value == value %}
+                            checked
+                          {% endif %}
+                        >
+                        <span class="swatch__dot" style="--swatch: {{ swatch }};"></span>
+                        <span class="visually-hidden">{{ value }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                {% when 'size' %}
+                  <div class="size-grid">
+                    {% for value in option.values %}
+                      <label class="size-box{% unless value.available %} is-unavailable{% endunless %}">
+                        <input
+                          type="radio"
+                          name="{{ option.name | handleize }}"
+                          value="{{ value | escape }}"
+                          {% if option.selected_value == value %}
+                            checked
+                          {% endif %}
+                        >
+                        <span>{{ value }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                  <button type="button" class="link-more size-guide-link" data-size-guide-open>
+                    {{ 'products.size_guide' | t }}
+                  </button>
+                {% else %}
+                  <div class="product__option-values">
+                    {% for value in option.values %}
+                      <label class="option-pill">
+                        <input
+                          type="radio"
+                          name="{{ option.name | handleize }}"
+                          value="{{ value | escape }}"
+                          {% if option.selected_value == value %}
+                            checked
+                          {% endif %}
+                        >
+                        <span>{{ value }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+              {% endcase %}
             </fieldset>
           {% endfor %}
 
@@ -49,32 +98,34 @@
           <script type="application/json" data-variants>
             {{ product.variants | json }}
           </script>
+
+          <dialog class="size-guide-dialog" data-size-guide aria-labelledby="SizeGuideTitle-{{ block.id }}">
+            <div class="size-guide-dialog__head">
+              <h2 id="SizeGuideTitle-{{ block.id }}" class="h3">{{ 'products.size_guide' | t }}</h2>
+              <button type="button" class="size-guide-dialog__close" data-size-guide-close aria-label="{{ 'general.close' | t }}">&times;</button>
+            </div>
+            {% render 'size-chart' %}
+          </dialog>
         </variant-picker>
       {% endunless %}
 
       <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
 
       {% if block.settings.show_quantity %}
-        <div class="product__quantity">
-          <label for="Quantity-{{ block.id }}">{{ 'products.quantity' | t }}</label>
-          <input
-            id="Quantity-{{ block.id }}"
-            class="field"
-            type="number"
-            name="quantity"
-            value="1"
-            min="1"
-          >
-        </div>
+        <quantity-stepper class="quantity-stepper">
+          <label class="visually-hidden" for="Quantity-{{ block.id }}">{{ 'products.quantity' | t }}</label>
+          <button type="button" data-step="-1" aria-label="{{ 'products.qty_decrease' | t }}">&minus;</button>
+          <input id="Quantity-{{ block.id }}" type="number" name="quantity" value="1" min="1" max="10" inputmode="numeric">
+          <button type="button" data-step="1" aria-label="{{ 'products.qty_increase' | t }}">+</button>
+        </quantity-stepper>
       {% endif %}
 
       <div class="product__buttons">
         {% # Swapped by the variant picker. In stock: a button. Sold out: a label, not a button. %}
         <div data-add-area>
           {% if current_variant.available %}
-            <button class="button button--full" type="submit" name="add">
+            <button class="button button--dark button--full button--large" type="submit" name="add">
               {{ 'products.add_to_cart' | t }}
-              <span class="button__arrow" aria-hidden="true">&rarr;</span>
             </button>
           {% else %}
             {% render 'sold-out-label', show_note: true %}
@@ -91,6 +142,11 @@
           {{ form | payment_button }}
         {% endif %}
       </div>
+
+      <ul class="buy-buttons__notes" role="list">
+        <li>{{ 'products.note_delivery' | t }}</li>
+        <li>{{ 'products.note_returns' | t }}</li>
+      </ul>
     {% endform %}
   </div>
 {% elsif request.design_mode %}
@@ -101,70 +157,188 @@
   .product__form {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.75rem;
   }
 
   .product__option {
+    min-width: 0;
+    margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .product__option legend {
-    margin-bottom: 0.5rem;
+  .product__option-legend {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
     font-weight: 600;
   }
 
-  .product__option legend span {
+  .product__option-value {
     font-weight: 400;
     color: var(--color-muted);
   }
 
+  .product__option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Colour swatches: a dot inside a ring that appears when picked */
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .swatch {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .swatch__dot {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 50%;
+    background-color: var(--swatch);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .swatch:hover .swatch__dot {
+    transform: scale(1.06);
+  }
+
+  .swatch:has(input:checked) {
+    border-color: var(--color-accent);
+  }
+
+  .swatch:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Size grid: four boxes across */
+  .size-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+  }
+
+  .size-box span {
+    display: grid;
+    place-items: center;
+    min-height: 3.25rem;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 22%, transparent);
+    border-radius: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .size-box:hover span {
+    border-color: var(--color-foreground);
+  }
+
+  .size-box:has(input:checked) span {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  .size-box:has(input:focus-visible) span {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Sold out in this colour: still selectable (shows "Sold out"), but struck through */
+  .size-box.is-unavailable span {
+    color: var(--color-muted);
+    background:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 0.5px),
+        color-mix(in srgb, var(--color-foreground) 25%, transparent) 50%,
+        transparent calc(50% + 0.5px)
+      );
+  }
+
+  .size-guide-link {
+    margin-top: 0.85rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  /* Other options (pills) */
   .product__option-values {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .option-pill input {
-    position: absolute;
-    opacity: 0;
-  }
-
   .option-pill span {
     display: inline-block;
     min-width: 3rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-button);
+    padding: 0.6rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 22%, transparent);
+    border-radius: 999px;
     text-align: center;
     cursor: pointer;
-    transition: border-color 0.2s ease;
   }
 
-  .option-pill span:hover {
-    border-color: var(--color-foreground);
+  .option-pill:has(input:checked) span {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
   }
 
-  .option-pill input:checked + span {
-    border-color: var(--color-foreground);
-    background-color: var(--color-foreground);
-    color: var(--color-background);
+  /* Quantity stepper */
+  .quantity-stepper {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 22%, transparent);
+    border-radius: 999px;
   }
 
-  .option-pill input:focus-visible + span {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
+  .quantity-stepper button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
   }
 
-  .product__quantity {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: 8rem;
+  .quantity-stepper button:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
 
-  .product__quantity label {
+  .quantity-stepper input {
+    width: 2.5rem;
+    border: 0;
+    background: none;
+    text-align: center;
     font-weight: 600;
+    -moz-appearance: textfield;
+  }
+
+  .quantity-stepper input::-webkit-inner-spin-button,
+  .quantity-stepper input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
   }
 
   .product__buttons {
@@ -173,12 +347,84 @@
     gap: 0.75rem;
   }
 
-  /* Sold out = no buttons, no quantity. Shopify always renders "Buy it now",
-     so we hide it with CSS whenever the sold-out label is showing. Pure CSS,
-     so it also updates when the variant picker swaps the label in or out. */
+  .button--large {
+    min-height: 3.5rem;
+    font-size: 1.05rem;
+  }
+
+  .product__buttons .shopify-payment-button__button {
+    min-height: 3.5rem;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .buy-buttons__notes {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .buy-buttons__notes li::before {
+    content: '✓';
+    margin-right: 0.5rem;
+    color: var(--color-accent);
+  }
+
+  /* Sold out = no buttons, no quantity. */
   .product__buttons:has(.sold-out-label) .shopify-payment-button,
-  .product__form:has(.sold-out-label) .product__quantity {
+  .product__form:has(.sold-out-label) .quantity-stepper {
     display: none;
+  }
+
+  /* Size guide dialog */
+  .size-guide-dialog {
+    width: min(42rem, 100% - 2rem);
+    max-height: min(46rem, 100% - 2rem);
+    padding: 1.75rem;
+    border: 0;
+    border-radius: var(--radius-tile);
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.25);
+  }
+
+  .size-guide-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.35);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .size-guide-dialog[open] {
+    animation: dialog-in 0.35s var(--ease-out);
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem) scale(0.98);
+    }
+  }
+
+  .size-guide-dialog__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .size-guide-dialog__close {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--color-surface);
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
   }
 {% endstylesheet %}
 
@@ -187,65 +433,114 @@
     connectedCallback() {
       this.variants = JSON.parse(this.querySelector('[data-variants]').textContent);
       this.section = this.closest('[data-section-id]');
+      this.fieldsets = [...this.querySelectorAll('fieldset')];
+      this.colorIndex = this.fieldsets.findIndex((f) => ['color', 'colour'].includes(f.dataset.optionName));
+      this.sizeIndex = this.fieldsets.findIndex((f) => f.dataset.optionName === 'size');
+
       this.addEventListener('change', () => this.onChange());
+
+      // Size guide dialog
+      const dialog = this.querySelector('[data-size-guide]');
+      this.querySelector('[data-size-guide-open]')?.addEventListener('click', () => dialog.showModal());
+      this.querySelector('[data-size-guide-close]')?.addEventListener('click', () => dialog.close());
+      dialog?.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+
+    selected() {
+      return this.fieldsets.map((fieldset) => fieldset.querySelector('input:checked')?.value);
+    }
+
+    /* Grey out sizes that are sold out (or don't exist) in the picked colour */
+    markSizes(selected) {
+      if (this.sizeIndex < 0) return;
+      this.fieldsets[this.sizeIndex].querySelectorAll('.size-box').forEach((box) => {
+        const size = box.querySelector('input').value;
+        const match = this.variants.find((v) =>
+          v.options.every((value, i) => (i === this.sizeIndex ? value === size : value === selected[i]))
+        );
+        box.classList.toggle('is-unavailable', !match || !match.available);
+      });
     }
 
     onChange() {
-      // Selected value for each option, in order: ["M", "Blue"]
-      const selected = [...this.querySelectorAll('fieldset')].map(
-        (fieldset) => fieldset.querySelector('input:checked').value
-      );
+      const selected = this.selected();
 
-      // Show the picked value next to each option name
-      this.querySelectorAll('fieldset').forEach((fieldset, i) => {
+      this.fieldsets.forEach((fieldset, i) => {
         fieldset.querySelector('[data-option-value]').textContent = selected[i];
       });
+      this.markSizes(selected);
 
-      const variant = this.variants.find((v) =>
-        v.options.every((value, i) => value === selected[i])
-      );
+      const variant = this.variants.find((v) => v.options.every((value, i) => value === selected[i]));
+      const color = this.colorIndex >= 0 ? selected[this.colorIndex] : null;
 
       if (!variant) {
-        // This combination doesn't exist (e.g. "XL / Red" was never created),
-        // so there's nothing to fetch: show the "Unavailable" label from the <template>.
         const template = this.section.querySelector('[data-unavailable-template]');
         this.section.querySelector('[data-add-area]').replaceChildren(template.content.cloneNode(true));
+        this.announce({ color });
         return;
       }
 
-      // 1. This is what actually gets added to the cart
       this.section.querySelector('[data-variant-id]').value = variant.id;
 
-      // 2. Keep the URL shareable: /products/shirt?variant=123
       const url = new URL(window.location.href);
       url.searchParams.set('variant', variant.id);
       window.history.replaceState({}, '', url);
 
-      // 3. Section Rendering API: ask Shopify to render ONLY this section for the new variant
-      this.renderSection(variant.id);
+      this.announce({ color, variant });
+      this.renderSection(variant.id, color);
     }
 
-    async renderSection(variantId) {
+    announce(detail) {
+      this.section.dispatchEvent(new CustomEvent('variant:change', { detail, bubbles: true }));
+    }
+
+    async renderSection(variantId, color) {
       const sectionId = this.section.dataset.sectionId;
-      const response = await fetch(
-        `${window.location.pathname}?variant=${variantId}&section_id=${sectionId}`
-      );
+      const response = await fetch(`${window.location.pathname}?variant=${variantId}&section_id=${sectionId}`);
       const html = new DOMParser().parseFromString(await response.text(), 'text/html');
 
-      // Swap the price (wherever the Price block was placed) and the add area.
-      // querySelectorAll: a merchant could add the Price block twice.
       ['[data-price]', '[data-add-area]'].forEach((selector) => {
         const fresh = html.querySelectorAll(selector);
         this.section.querySelectorAll(selector).forEach((current, i) => {
           if (fresh[i]) current.replaceWith(fresh[i]);
         });
       });
+
+      const price = this.section.querySelector('[data-price] .price__current');
+      if (price) this.announce({ color, price: price.textContent.trim() });
     }
   }
 
-  if (!customElements.get('variant-picker')) {
-    customElements.define('variant-picker', VariantPicker);
+  if (!customElements.get('variant-picker')) customElements.define('variant-picker', VariantPicker);
+
+  /* − / + around the quantity field */
+  class QuantityStepper extends HTMLElement {
+    connectedCallback() {
+      this.input = this.querySelector('input');
+      this.querySelectorAll('[data-step]').forEach((button) =>
+        button.addEventListener('click', () => {
+          const min = Number(this.input.min) || 1;
+          const max = Number(this.input.max) || 99;
+          const next = Math.min(max, Math.max(min, (Number(this.input.value) || min) + Number(button.dataset.step)));
+          this.input.value = next;
+          this.update();
+        })
+      );
+      this.input.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    update() {
+      const value = Number(this.input.value) || 1;
+      const [minus, plus] = this.querySelectorAll('[data-step]');
+      minus.disabled = value <= (Number(this.input.min) || 1);
+      plus.disabled = value >= (Number(this.input.max) || 99);
+    }
   }
+
+  if (!customElements.get('quantity-stepper')) customElements.define('quantity-stepper', QuantityStepper);
 {% endjavascript %}
 
 {% schema %}

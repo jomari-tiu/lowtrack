@@ -1,0 +1,85 @@
+{% comment %}
+  Two-up grid of product promo tiles (see snippets/promo-tile.liquid).
+  Each tile is a block with its own background, product, copy and links.
+  One column on phones, two from tablet up.
+{% endcomment %}
+
+<section class="tile-grid full-width">
+  {% for block in section.blocks %}
+    <div class="tile-grid__item" {{ block.shopify_attributes }}>
+      {% render 'promo-tile',
+        theme: block.settings.theme,
+        size: 'half',
+        product: block.settings.product,
+        eyebrow: block.settings.eyebrow,
+        heading: block.settings.heading,
+        subheading: block.settings.subheading,
+        image: block.settings.image,
+        primary_label: block.settings.primary_label,
+        primary_url: block.settings.primary_url,
+        secondary_label: block.settings.secondary_label,
+        secondary_url: block.settings.secondary_url
+      %}
+    </div>
+  {% endfor %}
+</section>
+
+{% stylesheet %}
+  .tile-grid {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+  }
+
+  @media (min-width: 750px) {
+    .tile-grid {
+      grid-template-columns: repeat(2, 1fr);
+      padding: 0.75rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tile grid",
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "select",
+          "id": "theme",
+          "label": "Background",
+          "options": [
+            { "value": "light", "label": "White" },
+            { "value": "grey", "label": "Light grey" },
+            { "value": "dark", "label": "Black" }
+          ],
+          "default": "grey"
+        },
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "eyebrow", "label": "Label" },
+        { "type": "text", "id": "heading", "label": "Headline" },
+        { "type": "text", "id": "subheading", "label": "Sub-headline" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "text", "id": "primary_label", "label": "First button label", "default": "Learn more" },
+        { "type": "url", "id": "primary_url", "label": "First button link" },
+        { "type": "text", "id": "secondary_label", "label": "Second button label", "default": "Buy" },
+        { "type": "url", "id": "secondary_url", "label": "Second button link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tile grid",
+      "category": "Banners",
+      "blocks": [
+        { "type": "tile", "settings": { "theme": "grey", "heading": "Suede", "subheading": "Soft on the outside. Tough underneath." } },
+        { "type": "tile", "settings": { "theme": "dark", "heading": "Night run", "subheading": "Reflective all over." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

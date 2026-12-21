@@ -34,14 +34,26 @@
 {% endform %}
 
 {% stylesheet %}
+  /* One rounded field with the button tucked inside on the right */
   .newsletter-form__row {
+    position: relative;
     display: flex;
-    gap: 0.5rem;
   }
 
   .newsletter-form__row .field {
     flex: 1;
     min-width: 0;
+    padding-inline: 1.25rem 8.5rem;
+    border-radius: 999px;
+  }
+
+  .newsletter-form__row .button {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    bottom: 0.35rem;
+    min-height: 0;
+    padding-block: 0;
   }
 
   .newsletter-form__success {

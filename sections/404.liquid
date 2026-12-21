@@ -1,73 +1,39 @@
 {% comment %}
   404 page: "False start."
-  Shopify shows templates/404.json automatically for any URL that doesn't exist.
+  Shopify shows templates/404.json for any URL that doesn't exist.
 
-  - A lane sign ("Lane 404 — DNS", did not start) hangs on two ropes and swings when the
-    mouse moves, using a tiny spring simulation (<trail-sign> below).
-  - Gives the visitor real ways back: search, home, all products, and a row of
-    suggested products so they stay in the store.
+  The big "404" is a split-flap style counter: <false-start> rolls the digits
+  in from random numbers on load (skipped with reduced motion). Below it are real
+  ways back: search, home, all products, and a row of suggested products.
 {% endcomment %}
 
 {% assign suggestions = section.settings.collection | default: collections.all %}
-{% assign heading_lines = section.settings.heading | newline_to_br | split: '<br />' %}
 
-<section class="section off-piste">
-  <div class="off-piste__copy">
-    <p class="eyebrow" data-reveal>{{ 'not_found.eyebrow' | t }}</p>
+<section class="false-start">
+  <false-start class="false-start__code" aria-hidden="true">
+    <span data-digit="4">4</span><span data-digit="0">0</span><span data-digit="4">4</span>
+  </false-start>
 
-    <h1 class="off-piste__heading" data-reveal="lines">
-      {% for line in heading_lines %}
-        <span class="line" style="--line: {{ forloop.index0 }};"><span>{{ line | strip | escape }}</span></span>
-      {% endfor %}
-    </h1>
+  <p class="eyebrow eyebrow--accent" data-reveal>{{ 'not_found.eyebrow' | t }}</p>
+  <h1 class="false-start__heading" data-reveal style="--i: 1;">{{ section.settings.heading | escape }}</h1>
+  <div class="false-start__text lead muted rte" data-reveal style="--i: 2;">{{ section.settings.text }}</div>
 
-    <div class="off-piste__text rte" data-reveal style="--i: 2;">{{ section.settings.text }}</div>
+  <form class="false-start__search" action="{{ routes.search_url }}" method="get" role="search" data-reveal style="--i: 3;">
+    <label class="visually-hidden" for="NotFoundSearch">{{ 'search.title' | t }}</label>
+    <input id="NotFoundSearch" type="search" name="q" placeholder="{{ 'not_found.search_placeholder' | t }}">
+    <input type="hidden" name="type" value="product">
+    <button class="button button--small" type="submit">{{ 'search.submit' | t }}</button>
+  </form>
 
-    <form class="off-piste__search" action="{{ routes.search_url }}" method="get" role="search" data-reveal style="--i: 3;">
-      <label class="visually-hidden" for="NotFoundSearch">{{ 'search.title' | t }}</label>
-      <input
-        id="NotFoundSearch"
-        class="field"
-        type="search"
-        name="q"
-        placeholder="{{ 'not_found.search_placeholder' | t }}"
-      >
-      <button class="button" type="submit">
-        {{ 'search.submit' | t }}
-        <span class="button__arrow" aria-hidden="true">&rarr;</span>
-      </button>
-    </form>
-
-    <nav class="off-piste__links" data-reveal style="--i: 4;" aria-label="{{ 'not_found.links_label' | t }}">
-      <a class="link-underline eyebrow" href="{{ routes.root_url }}">{{ 'not_found.home' | t }}</a>
-      <a class="link-underline eyebrow" href="{{ routes.all_products_collection_url }}">{{ 'not_found.shop_all' | t }}</a>
-    </nav>
-  </div>
-
-  {% # data-reveal is on the OUTER element: the reveal sets transform, which would overwrite the inner swing rotate() %}
-  <trail-sign class="trail-sign" aria-hidden="true" data-reveal style="--i: 1;">
-    <div class="trail-sign__swing">
-      <span class="trail-sign__rope trail-sign__rope--left"></span>
-      <span class="trail-sign__rope trail-sign__rope--right"></span>
-      <div class="trail-sign__board">
-        <div class="trail-sign__top">
-          <span class="trail-sign__diamonds"><span></span><span></span></span>
-          <span class="eyebrow">{{ 'not_found.sign_expert' | t }}</span>
-        </div>
-        <p class="trail-sign__run eyebrow">{{ 'not_found.sign_run' | t }}</p>
-        <p class="trail-sign__number display">404</p>
-        <p class="trail-sign__stamp">{{ 'not_found.sign_closed' | t }}</p>
-      </div>
-    </div>
-  </trail-sign>
+  <nav class="false-start__links" data-reveal style="--i: 4;" aria-label="{{ 'not_found.links_label' | t }}">
+    <a class="link-more" href="{{ routes.root_url }}">{{ 'not_found.home' | t }}</a>
+    <a class="link-more" href="{{ routes.all_products_collection_url }}">{{ 'not_found.shop_all' | t }}</a>
+  </nav>
 </section>
 
 {% if section.settings.show_products and suggestions.products_count > 0 %}
-  <section class="section off-piste__products" style="--columns: 4;">
-    <div class="section-heading">
-      <h2 class="h3" data-reveal>{{ section.settings.products_heading | escape }}</h2>
-      <a class="link-underline eyebrow" href="{{ suggestions.url }}">{{ 'general.view_all' | t }}</a>
-    </div>
+  <section class="false-start__products" style="--columns: 4;">
+    <h2 class="false-start__products-heading" data-reveal>{{ section.settings.products_heading | escape }}</h2>
     <ul class="product-grid" role="list">
       {% for product in suggestions.products limit: 4 %}
         <li data-reveal style="--i: {{ forloop.index0 }};">{% render 'product-card', product: product %}</li>
@@ -77,221 +43,102 @@
 {% endif %}
 
 {% stylesheet %}
-  .off-piste {
+  .false-start {
     display: grid;
-    gap: 3rem;
+    justify-items: center;
+    gap: 1rem;
+    padding-block: clamp(3rem, 10vw, 7rem) clamp(2rem, 6vw, 4rem);
+    text-align: center;
+  }
+
+  .false-start__code {
+    display: flex;
+    gap: 0.06em;
+    font-size: clamp(6rem, 22vw, 15rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .false-start__code span {
+    background: linear-gradient(180deg, var(--color-foreground) 30%, var(--color-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .false-start__heading {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .false-start__text {
+    max-width: 34rem;
+  }
+
+  .false-start__search {
+    display: flex;
     align-items: center;
-    min-height: calc(100svh - var(--header-height) - 4rem);
-  }
-
-  .off-piste__copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
-  }
-
-  .off-piste__heading {
-    font-size: calc(clamp(3.5rem, 9vw, 8.5rem) * var(--heading-scale));
-    line-height: 0.85;
-  }
-
-  .off-piste__text {
-    max-width: 42ch;
-    font-size: 1.05rem;
-    color: var(--color-muted);
-  }
-
-  .off-piste__search {
-    display: flex;
     gap: 0.5rem;
-    width: 100%;
-    max-width: 32rem;
+    width: min(100%, 30rem);
+    margin-top: 1rem;
+    padding: 0.35rem 0.35rem 0.35rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
   }
 
-  .off-piste__search .field {
+  .false-start__search:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .false-start__search input[type='search'] {
     flex: 1;
     min-width: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    outline: none;
   }
 
-  .off-piste__links {
+  .false-start__links {
     display: flex;
-    gap: 2rem;
-  }
-
-  /* ---------- The hanging trail sign ---------- */
-  .trail-sign {
-    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    padding-top: 1rem;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
   }
 
-  .trail-sign__swing {
-    position: relative;
-    width: min(100%, 22rem);
-    padding-top: 5rem; /* room for the ropes */
-    transform-origin: 50% 0;
-    transform: rotate(var(--swing, 0deg));
+  .false-start__products {
+    padding-block: clamp(2rem, 6vw, 4rem);
   }
 
-  /* Gentle idle sway, replaced by the spring once the mouse moves */
-  .motion-ok .trail-sign.is-visible:not(.is-live) .trail-sign__swing {
-    animation: idle-sway 5s ease-in-out infinite;
-  }
-
-  @keyframes idle-sway {
-    0%, 100% { transform: rotate(-1.5deg); }
-    50% { transform: rotate(1.5deg); }
-  }
-
-  /* Ropes form an upside-down V: pinned at the board, leaning in to one hook.
-     The hook is the swing's transform-origin (50% 0), so the sign pivots there. */
-  .trail-sign__swing::before {
-    content: '';
-    position: absolute;
-    top: -0.35rem;
-    left: 50%;
-    width: 0.7rem;
-    height: 0.7rem;
-    border: 2px solid var(--color-foreground);
-    border-radius: 50%;
-    background-color: var(--color-background);
-    transform: translateX(-50%);
-    z-index: 1;
-  }
-
-  .trail-sign__rope {
-    position: absolute;
-    bottom: calc(100% - 5rem); /* bottom end sits on the board's top edge */
-    width: 2px;
-    height: 5.65rem;
-    background-color: var(--color-foreground);
-    transform-origin: bottom;
-  }
-
-  .trail-sign__rope--left {
-    left: 38%;
-    transform: rotate(27deg);
-  }
-
-  .trail-sign__rope--right {
-    right: 38%;
-    transform: rotate(-27deg);
-  }
-
-  .trail-sign__board {
-    position: relative;
-    padding: 1.5rem 1.5rem 1.75rem;
-    border: 3px solid var(--color-foreground);
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-    box-shadow:
-      inset 0 0 0 4px var(--color-foreground),
-      inset 0 0 0 5px rgb(255 255 255 / 0.35),
-      0 30px 60px -30px rgb(0 0 0 / 0.5);
-  }
-
-  .trail-sign__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* Double black diamond = experts only */
-  .trail-sign__diamonds {
-    display: flex;
-    gap: 0.6rem;
-    padding-left: 0.25rem;
-  }
-
-  .trail-sign__diamonds span {
-    width: 1rem;
-    height: 1rem;
-    background-color: var(--color-foreground);
-    outline: 2px solid var(--color-background);
-    transform: rotate(45deg);
-  }
-
-  .trail-sign__run {
-    margin-top: 1.75rem;
-    opacity: 0.6;
-  }
-
-  .trail-sign__number {
-    font-size: clamp(6rem, 14vw, 9.5rem);
-    line-height: 0.85;
-  }
-
-  .trail-sign__stamp {
-    position: absolute;
-    right: -0.75rem;
-    bottom: 2.25rem;
-    padding: 0.4rem 0.9rem;
-    background-color: var(--color-accent);
-    color: var(--color-accent-text);
-    font-family: var(--font-heading--family);
-    font-size: 1.75rem;
-    line-height: 1;
-    text-transform: uppercase;
-    transform: rotate(-8deg);
-  }
-
-  .off-piste__products .h3 {
-    font-size: calc(clamp(1.75rem, 3vw, 2.5rem) * var(--heading-scale));
-  }
-
-  @media (min-width: 990px) {
-    .off-piste {
-      grid-template-columns: 1.3fr 1fr;
-      gap: 4rem;
-    }
+  .false-start__products-heading {
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    letter-spacing: -0.02em;
   }
 {% endstylesheet %}
 
 {% javascript %}
-  /**
-   * <trail-sign>: a damped spring. Moving the mouse sideways "pushes" the sign;
-   * a spring pulls it back to 0deg and friction slows it down.
-   *   velocity += push - angle * stiffness;  velocity *= friction;  angle += velocity
-   */
-  class TrailSign extends HTMLElement {
+  /* Rolls each digit through random numbers before it settles, like a race clock */
+  class FalseStart extends HTMLElement {
     connectedCallback() {
-      if (!document.documentElement.classList.contains('motion-ok')) return;
-      this.swing = this.querySelector('.trail-sign__swing');
-      this.angle = 0;
-      this.velocity = 0;
-      this.running = false;
-      this.onMove = (event) => {
-        this.classList.add('is-live'); // stop the idle CSS sway, physics takes over
-        this.velocity += Math.max(-1.5, Math.min(1.5, event.movementX * 0.04));
-        this.start();
-      };
-      window.addEventListener('pointermove', this.onMove, { passive: true });
-    }
-
-    disconnectedCallback() {
-      window.removeEventListener('pointermove', this.onMove);
-    }
-
-    start() {
-      if (this.running) return;
-      this.running = true;
-      const step = () => {
-        this.velocity += -this.angle * 0.02; // spring back to center
-        this.velocity *= 0.94; // friction
-        this.angle = Math.max(-14, Math.min(14, this.angle + this.velocity));
-        this.swing.style.setProperty('--swing', `${this.angle.toFixed(2)}deg`);
-        if (Math.abs(this.angle) < 0.02 && Math.abs(this.velocity) < 0.02) {
-          this.running = false;
-          return;
-        }
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.querySelectorAll('[data-digit]').forEach((digit, index) => {
+        const target = digit.dataset.digit;
+        let ticks = 10 + index * 6;
+        const timer = setInterval(() => {
+          ticks -= 1;
+          digit.textContent = ticks > 0 ? Math.floor(Math.random() * 10) : target;
+          if (ticks <= 0) clearInterval(timer);
+        }, 45);
+      });
     }
   }
 
-  if (!customElements.get('trail-sign')) customElements.define('trail-sign', TrailSign);
+  if (!customElements.get('false-start')) customElements.define('false-start', FalseStart);
 {% endjavascript %}
 
 {% schema %}
@@ -299,16 +146,16 @@
   "name": "t:general.404",
   "settings": [
     {
-      "type": "textarea",
+      "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "False\nstart"
+      "default": "False start."
     },
     {
       "type": "richtext",
       "id": "text",
       "label": "Text",
-      "default": "<p>This page jumped the gun: it doesn't exist, or it's been pulled from the lineup. Search for what you were after, or head back to the start line.</p>"
+      "default": "<p>This page jumped the gun. Search for what you were after, or head back to the start.</p>"
     },
     {
       "type": "header",
@@ -324,7 +171,7 @@
       "type": "text",
       "id": "products_heading",
       "label": "Heading",
-      "default": "Back on track"
+      "default": "Back on track."
     },
     {
       "type": "collection",

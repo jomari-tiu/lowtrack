@@ -1,6 +1,6 @@
 {% comment %}
-  Newsletter band on the accent color. The section is the colored band and a
-  two-column grid; the content is theme blocks: by default a Heading on the left
+  Newsletter: a quiet centered block on white, with a rounded email field.
+  The section is the frame; the content is theme blocks: by default a Heading on the left
   and a Column group (text + Email signup) on the right.
 {% endcomment %}
 
@@ -12,51 +12,25 @@
 
 {% stylesheet %}
   .newsletter {
-    margin-top: calc(var(--section-spacing) / 2);
-    background-color: var(--color-accent);
-    color: var(--color-accent-text);
+    border-top: 1px solid var(--color-border);
   }
 
   .newsletter__inner {
     display: grid;
-    gap: 2.5rem;
-    max-width: var(--page-width);
+    justify-items: center;
+    gap: 1.25rem;
+    max-width: 40rem;
     margin-inline: auto;
-    padding: clamp(4rem, 10vw, 8rem) var(--page-margin);
+    padding: clamp(4rem, 9vw, 7rem) var(--page-margin);
+    text-align: center;
   }
 
-  /* Underline-only input on the accent band */
-  .newsletter .field {
-    border: 0;
-    border-bottom: 1px solid currentcolor;
-    padding-inline: 0;
-    color: inherit;
+  .newsletter__inner > * {
+    width: 100%;
   }
 
-  .newsletter .field::placeholder {
-    color: inherit;
-    opacity: 0.6;
-  }
-
-  .newsletter .button {
-    background-color: var(--color-accent-text);
-    border-color: var(--color-accent-text);
-    color: var(--color-accent);
-  }
-
-  .newsletter .button::before {
-    background-color: var(--color-background);
-  }
-
-  .newsletter .button:hover {
-    color: var(--color-foreground);
-  }
-
-  @media (min-width: 990px) {
-    .newsletter__inner {
-      grid-template-columns: 1.6fr 1fr;
-      align-items: end;
-    }
+  .newsletter h2 {
+    font-size: calc(clamp(2rem, 4.5vw, 3rem) * var(--heading-scale));
   }
 {% endstylesheet %}
 

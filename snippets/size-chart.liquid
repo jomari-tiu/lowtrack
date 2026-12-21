@@ -1,0 +1,91 @@
+{% doc %}
+  Lowtrack size chart: US men's, US women's, UK, EU and foot length in cm.
+  Rows carry data-cm so the size finder can highlight a match.
+  Used in the product page's size-guide dialog and on the Size guide page.
+
+  @param {string} [highlight] - A US men's size to highlight on load, e.g. "9"
+
+  @example
+  {% render 'size-chart' %}
+{% enddoc %}
+
+{% liquid
+  # US men's | US women's | UK | EU | foot length (cm)
+  assign rows = '6|7.5|5.5|38.5|24,7|8.5|6.5|40|25,8|9.5|7.5|41|26,9|10.5|8.5|42.5|27,10|11.5|9.5|44|28,11|12.5|10.5|45|29,12|13.5|11.5|46.5|30,13|14.5|12.5|47.5|31' | split: ','
+%}
+
+<div class="size-chart">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'size_guide.us_men' | t }}</th>
+        <th scope="col">{{ 'size_guide.us_women' | t }}</th>
+        <th scope="col">{{ 'size_guide.uk' | t }}</th>
+        <th scope="col">{{ 'size_guide.eu' | t }}</th>
+        <th scope="col">{{ 'size_guide.foot_cm' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        {% assign cells = row | split: '|' %}
+        <tr data-cm="{{ cells[4] }}" data-us="{{ cells[0] }}" data-uk="{{ cells[2] }}" data-eu="{{ cells[3] }}"{% if highlight == cells[0] %} class="is-match"{% endif %}>
+          {% for cell in cells %}
+            {% if forloop.first %}
+              <th scope="row">{{ cell }}</th>
+            {% else %}
+              <td>{{ cell }}</td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="size-chart__note">{{ 'size_guide.chart_note' | t }}</p>
+</div>
+
+{% stylesheet %}
+  .size-chart {
+    overflow-x: auto;
+  }
+
+  .size-chart table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .size-chart th,
+  .size-chart td {
+    padding: 0.7rem 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .size-chart thead th {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .size-chart tbody th {
+    font-weight: 600;
+  }
+
+  .size-chart tbody tr {
+    transition: background-color 0.3s;
+  }
+
+  .size-chart tbody tr.is-match {
+    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
+
+  .size-chart tbody tr.is-match th {
+    color: var(--color-accent);
+  }
+
+  .size-chart__note {
+    margin-top: 0.85rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+{% endstylesheet %}

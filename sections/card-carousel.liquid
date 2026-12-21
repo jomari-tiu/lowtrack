@@ -1,0 +1,323 @@
+{% comment %}
+  "Get to know" card row: tall rounded cards with a short label and headline
+  over a photo, in a row you can swipe (or scroll with the arrow buttons).
+  Cards are blocks. Light cards put dark text on a light photo; dark cards the opposite.
+  <card-carousel> only wires the arrow buttons; the scrolling itself is CSS scroll-snap.
+{% endcomment %}
+
+<section class="card-carousel full-width">
+  <div class="card-carousel__head">
+    <h2 class="card-carousel__heading" data-reveal>
+      {{ section.settings.heading | escape }}
+      {% if section.settings.subheading != blank %}
+        <span class="card-carousel__sub">{{ section.settings.subheading | escape }}</span>
+      {% endif %}
+    </h2>
+  </div>
+
+  <card-carousel class="card-carousel__body">
+    <ul class="card-carousel__track" role="list" data-carousel-track>
+      {% for block in section.blocks %}
+        <li class="card-carousel__item" {{ block.shopify_attributes }}>
+          {% liquid
+            assign card_tag = 'div'
+            if block.settings.link != blank
+              assign card_tag = 'a'
+            endif
+          %}
+          <{{ card_tag }}
+            class="card-carousel__card card-carousel__card--{{ block.settings.theme }}"
+            {% if block.settings.link != blank %}
+              href="{{ block.settings.link }}"
+            {% endif %}
+          >
+            {% if block.settings.image != blank %}
+              {{
+                block.settings.image
+                | image_url: width: 900
+                | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 990px) 24rem, 80vw', alt: ''
+              }}
+            {% else %}
+              {{ 'lifestyle-2' | placeholder_svg_tag: 'card-carousel__placeholder' }}
+            {% endif %}
+            <div class="card-carousel__text">
+              {% if block.settings.eyebrow != blank %}
+                <p class="eyebrow">{{ block.settings.eyebrow | escape }}</p>
+              {% endif %}
+              <h3 class="card-carousel__title">{{ block.settings.heading | escape }}</h3>
+            </div>
+            {% if block.settings.link != blank %}
+              <span class="card-carousel__plus" aria-hidden="true"></span>
+            {% endif %}
+          </{{ card_tag }}>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="card-carousel__controls">
+      <button type="button" class="card-carousel__arrow" data-carousel-prev aria-label="{{ 'general.previous' | t }}" disabled>
+        <span aria-hidden="true">&lsaquo;</span>
+      </button>
+      <button type="button" class="card-carousel__arrow" data-carousel-next aria-label="{{ 'general.next' | t }}">
+        <span aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+  </card-carousel>
+</section>
+
+{% stylesheet %}
+  .card-carousel {
+    padding-block: clamp(4rem, 8vw, 6.5rem);
+    background-color: var(--color-surface);
+    overflow: hidden;
+  }
+
+  /* Head and first card line up with the page's content column */
+  .card-carousel__head,
+  .card-carousel__controls {
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+  }
+
+  .card-carousel__heading {
+    max-width: 40rem;
+    font-size: calc(clamp(2rem, 4.5vw, 3.5rem) * var(--heading-scale));
+  }
+
+  /* Second half of the headline in grey, like "Get to know Lowtrack. The shoes and the story." */
+  .card-carousel__sub {
+    color: var(--color-muted);
+  }
+
+  .card-carousel__body {
+    display: block;
+  }
+
+  .card-carousel__track {
+    --inset: max(var(--page-margin), calc((100% - var(--page-width)) / 2));
+
+    display: flex;
+    gap: 1.25rem;
+    margin: 2.5rem 0 0;
+    padding: 0.5rem var(--inset) 2rem;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: none;
+  }
+
+  .card-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .card-carousel__item {
+    flex: 0 0 min(80vw, 24rem);
+    scroll-snap-align: start;
+  }
+
+  .card-carousel__card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: clamp(28rem, 60vw, 35rem);
+    border-radius: var(--radius-tile);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.06);
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+
+  .card-carousel__card--dark {
+    background-color: var(--color-dark);
+    color: var(--color-on-dark);
+  }
+
+  a.card-carousel__card:hover {
+    transform: scale(1.015);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.12);
+  }
+
+  .card-carousel__card img,
+  .card-carousel__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card-carousel__placeholder {
+    fill: currentcolor;
+    opacity: 0.12;
+  }
+
+  .card-carousel__text {
+    position: relative;
+    padding: 1.75rem;
+  }
+
+  .card-carousel__text .eyebrow {
+    margin-bottom: 0.4rem;
+  }
+
+  .card-carousel__title {
+    font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+    line-height: 1.12;
+  }
+
+  /* Round "+" button in the corner */
+  .card-carousel__plus {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background:
+      linear-gradient(currentcolor, currentcolor) center / 0.85rem 2px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 2px 0.85rem no-repeat,
+      color-mix(in srgb, var(--color-foreground) 80%, transparent);
+    color: var(--color-background);
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .card-carousel__card--dark .card-carousel__plus {
+    background-color: color-mix(in srgb, var(--color-on-dark) 85%, transparent);
+    color: var(--color-dark);
+  }
+
+  a.card-carousel__card:hover .card-carousel__plus {
+    transform: rotate(90deg);
+  }
+
+  .card-carousel__controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  .card-carousel__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0 0.15rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+    color: var(--color-foreground);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      opacity 0.2s;
+  }
+
+  .card-carousel__arrow:hover {
+    background-color: color-mix(in srgb, var(--color-foreground) 16%, transparent);
+  }
+
+  .card-carousel__arrow[disabled] {
+    opacity: 0.35;
+    cursor: default;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  /* Arrow buttons for the card row: scroll by one card, disable at either end */
+  class CardCarousel extends HTMLElement {
+    connectedCallback() {
+      this.track = this.querySelector('[data-carousel-track]');
+      this.prev = this.querySelector('[data-carousel-prev]');
+      this.next = this.querySelector('[data-carousel-next]');
+      if (!this.track) return;
+
+      this.prev.addEventListener('click', () => this.go(-1));
+      this.next.addEventListener('click', () => this.go(1));
+      this.onScroll = () => this.updateButtons();
+      this.track.addEventListener('scroll', this.onScroll, { passive: true });
+      window.addEventListener('resize', this.onScroll);
+      this.updateButtons();
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener('resize', this.onScroll);
+    }
+
+    go(direction) {
+      const card = this.track.querySelector('li');
+      const gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
+      const step = card ? card.offsetWidth + gap : this.track.clientWidth;
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.track.scrollBy({ left: direction * step, behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    updateButtons() {
+      const max = this.track.scrollWidth - this.track.clientWidth - 2;
+      this.prev.disabled = this.track.scrollLeft <= 2;
+      this.next.disabled = this.track.scrollLeft >= max;
+    }
+  }
+
+  if (!customElements.get('card-carousel')) customElements.define('card-carousel', CardCarousel);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Card carousel",
+  "max_blocks": 10,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Headline",
+      "default": "Get to know Lowtrack."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Headline, second part (grey)",
+      "default": "The shoes and the story."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "theme",
+          "label": "Text colour",
+          "options": [
+            { "value": "light", "label": "Dark text (light photo)" },
+            { "value": "dark", "label": "Light text (dark photo)" }
+          ],
+          "default": "light"
+        },
+        { "type": "text", "id": "eyebrow", "label": "Label", "default": "Fit" },
+        { "type": "text", "id": "heading", "label": "Headline", "default": "Find your size in a minute." },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Card carousel",
+      "category": "Storytelling",
+      "blocks": [
+        { "type": "card", "settings": { "theme": "light", "eyebrow": "Fit", "heading": "Find your size in a minute." } },
+        { "type": "card", "settings": { "theme": "dark", "eyebrow": "Materials", "heading": "Suede, nylon and recycled rubber." } },
+        { "type": "card", "settings": { "theme": "light", "eyebrow": "Care", "heading": "Keep them looking new." } },
+        { "type": "card", "settings": { "theme": "dark", "eyebrow": "Archive", "heading": "Fifty years of track shoes." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

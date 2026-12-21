@@ -1,6 +1,8 @@
 {% doc %}
-  The product description from the admin (rich text), optionally collapsed
-  behind a toggle.
+  Product details as an accordion: the description from the admin, then
+  "Delivery and returns" and "Care" (text from the theme's translations).
+  Each row is a native <details>, so it works without JS; a little CSS
+  animates the opening where the browser supports it.
 
   @example
   {% content_for 'block', type: 'product-description', id: 'description' %}
@@ -9,68 +11,120 @@
 {% assign product = closest.product %}
 
 {% if product %}
-  {% if product.description != blank %}
-    {% if block.settings.collapsible %}
-      <details class="product-description product-description--collapsible" {{ block.shopify_attributes }}>
-        <summary class="product-description__toggle eyebrow">{{ 'products.description' | t }}</summary>
-        <div class="rte">{{ product.description }}</div>
+  <div class="product-details" {{ block.shopify_attributes }}>
+    {% if product.description != blank %}
+      <details class="product-details__item"{% unless block.settings.collapsible %} open{% endunless %}>
+        <summary>{{ 'products.description' | t }}</summary>
+        <div class="product-details__body rte">{{ product.description }}</div>
       </details>
-    {% else %}
-      <div class="product-description rte" {{ block.shopify_attributes }}>
-        {{ product.description }}
-      </div>
     {% endif %}
-  {% endif %}
+
+    {% if block.settings.show_delivery %}
+      <details class="product-details__item">
+        <summary>{{ 'products.delivery_title' | t }}</summary>
+        <div class="product-details__body rte">
+          <p>{{ 'products.delivery_text' | t }}</p>
+          <p><a class="link-more" href="{{ pages['shipping-returns'].url | default: '/pages/shipping-returns' }}">{{ 'products.delivery_link' | t }}</a></p>
+        </div>
+      </details>
+    {% endif %}
+
+    {% if block.settings.show_care %}
+      <details class="product-details__item">
+        <summary>{{ 'products.care_title' | t }}</summary>
+        <div class="product-details__body rte"><p>{{ 'products.care_text' | t }}</p></div>
+      </details>
+    {% endif %}
+  </div>
 {% elsif request.design_mode %}
   {% render 'block-needs-product', block: block %}
 {% endif %}
 
 {% stylesheet %}
-  .product-description {
-    padding-top: 1.5rem;
+  .product-details {
     border-top: 1px solid var(--color-border);
-    color: var(--color-muted);
   }
 
-  .product-description__toggle {
+  .product-details__item {
+    border-bottom: 1px solid var(--color-border);
+    interpolate-size: allow-keywords;
+  }
+
+  .product-details__item summary {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    color: var(--color-foreground);
+    padding-block: 1.15rem;
+    font-weight: 600;
     cursor: pointer;
     list-style: none;
   }
 
-  .product-description__toggle::-webkit-details-marker {
+  .product-details__item summary::-webkit-details-marker {
     display: none;
   }
 
-  .product-description__toggle::after {
-    content: '+';
-    font-size: 1.1rem;
-    line-height: 1;
+  /* Chevron that flips when open */
+  .product-details__item summary::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 1.5px solid currentcolor;
+    border-bottom: 1.5px solid currentcolor;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 0.3s var(--ease-out);
   }
 
-  .product-description[open] .product-description__toggle::after {
-    content: '−';
+  .product-details__item[open] summary::after {
+    transform: translateY(25%) rotate(-135deg);
   }
 
-  .product-description--collapsible .rte {
-    padding-top: 1rem;
+  .product-details__item::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height 0.4s var(--ease-out),
+      content-visibility 0.4s allow-discrete;
+  }
+
+  .product-details__item[open]::details-content {
+    height: auto;
+  }
+
+  .product-details__body {
+    padding-bottom: 1.25rem;
+    color: var(--color-muted);
+  }
+
+  .product-details__body ul {
+    padding-left: 1.1rem;
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "Description",
+  "name": "Product details",
   "tag": null,
   "settings": [
     {
       "type": "checkbox",
       "id": "collapsible",
-      "label": "Collapse behind a toggle",
+      "label": "Start with the description closed",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_delivery",
+      "label": "Show delivery and returns",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_care",
+      "label": "Show care",
+      "default": true
     }
   ],
-  "presets": [{ "name": "Description", "category": "Product" }]
+  "presets": [{ "name": "Product details", "category": "Product" }]
 }
 {% endschema %}

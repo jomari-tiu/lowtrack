@@ -28,16 +28,12 @@
     <div data-recommendations-results data-count="{{ count }}">
       {% if count > 0 %}
         <div class="related__head">
-          <p class="eyebrow">{{ section.settings.kicker | escape }}</p>
+          <p class="eyebrow eyebrow--accent">{{ section.settings.kicker | escape }}</p>
           <h2 class="related__heading">{{ section.settings.heading | escape }}</h2>
         </div>
         <ul class="related__grid" role="list">
           {% for item in recommendations.products %}
             <li>
-              <span class="related__index eyebrow">
-                {{- forloop.index | prepend: '0' | slice: -2, 2 }} /
-                {{ forloop.length | prepend: '0' | slice: -2, 2 -}}
-              </span>
               {% render 'product-card', product: item %}
             </li>
           {% endfor %}

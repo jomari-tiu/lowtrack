@@ -1,0 +1,31 @@
+{
+  "sections": {
+    "main": {
+      "type": "size-guide",
+      "settings": {
+        "eyebrow": "Fit",
+        "heading": "Size guide",
+        "shop_link": "shopify://collections/shoes"
+      }
+    },
+    "wide": {
+      "type": "promo-tile",
+      "settings": {
+        "theme": "grey",
+        "product": "lt-84-anchor",
+        "eyebrow": "Wide fit",
+        "heading": "LT-84 Anchor",
+        "subheading": "Built on a wider last. No sizing up.",
+        "primary_label": "Shop wide fit",
+        "primary_url": "shopify://collections/wide-fit",
+        "secondary_label": "Buy",
+        "secondary_url": "shopify://products/lt-84-anchor",
+        "first_on_page": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "wide"
+  ]
+}

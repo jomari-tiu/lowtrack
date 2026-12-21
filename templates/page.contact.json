@@ -1,0 +1,58 @@
+{
+  "sections": {
+    "main": {
+      "type": "contact-form",
+      "settings": {
+        "eyebrow": "Help",
+        "heading": "Get in touch.",
+        "email": "",
+        "hours": "Every day, 9 am to 6 pm"
+      }
+    },
+    "help": {
+      "type": "card-carousel",
+      "settings": {
+        "heading": "Quick answers.",
+        "subheading": "Most questions are answered here."
+      },
+      "blocks": {
+        "a": {
+          "type": "card",
+          "settings": {
+            "theme": "light",
+            "eyebrow": "Fit",
+            "heading": "Find your size in a minute.",
+            "link": "shopify://pages/size-guide"
+          }
+        },
+        "b": {
+          "type": "card",
+          "settings": {
+            "theme": "dark",
+            "eyebrow": "Returns",
+            "heading": "30 days to change your mind.",
+            "link": "shopify://pages/shipping-returns"
+          }
+        },
+        "c": {
+          "type": "card",
+          "settings": {
+            "theme": "light",
+            "eyebrow": "Care",
+            "heading": "Keep suede looking new.",
+            "link": "shopify://products/suede-care-kit"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "help"
+  ]
+}

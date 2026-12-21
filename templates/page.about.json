@@ -1,0 +1,124 @@
+{
+  "sections": {
+    "hero": {
+      "type": "promo-tile",
+      "settings": {
+        "theme": "dark",
+        "product": "lt-77-relay",
+        "eyebrow": "About Lowtrack",
+        "heading": "Fifty years on the track.",
+        "subheading": "We started by re-making one shoe from 1977. Now the whole archive is coming back.",
+        "primary_label": "Shop the archive",
+        "primary_url": "shopify://collections/shoes",
+        "secondary_label": "",
+        "first_on_page": true
+      }
+    },
+    "story": {
+      "type": "page",
+      "settings": {
+        "eyebrow": "Our story"
+      }
+    },
+    "showcase": {
+      "type": "scroll-showcase",
+      "settings": {
+        "eyebrow": "How we make them",
+        "heading": "Old patterns. New pairs.",
+        "subheading": "Every model starts with a shoe pulled from the archive box.",
+        "product": "lt-81-cinder"
+      },
+      "blocks": {
+        "b1": {
+          "type": "beat",
+          "settings": {
+            "heading": "We find the original.",
+            "text": "Each shoe begins as a worn pair from our own back catalogue, measured by hand."
+          }
+        },
+        "b2": {
+          "type": "beat",
+          "settings": {
+            "heading": "We redraw the last.",
+            "text": "Same profile, modern foam, and a wider option for every model."
+          }
+        },
+        "b3": {
+          "type": "beat",
+          "settings": {
+            "heading": "We test on the track.",
+            "text": "Every pair runs 100 km of laps before it gets a number."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    "numbers": {
+      "type": "spec-board",
+      "settings": {
+        "title": "Lowtrack in numbers.",
+        "status": "Small brand. Long memory."
+      },
+      "blocks": {
+        "a": {
+          "type": "spec",
+          "settings": {
+            "label": "Founded",
+            "value": "1977",
+            "note": "First spike, first lap"
+          }
+        },
+        "b": {
+          "type": "spec",
+          "settings": {
+            "label": "Models",
+            "value": "10",
+            "note": "Back from the archive"
+          }
+        },
+        "c": {
+          "type": "spec",
+          "settings": {
+            "label": "Tested",
+            "value": "100 km",
+            "note": "Per model, before release"
+          }
+        },
+        "d": {
+          "type": "spec",
+          "settings": {
+            "label": "Rubber",
+            "value": "30%",
+            "note": "Recycled in every outsole"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "latest": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Start with these.",
+        "subheading": "The models people come back for.",
+        "collection": "shoes",
+        "products_to_show": 4
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "story",
+    "showcase",
+    "numbers",
+    "latest"
+  ]
+}

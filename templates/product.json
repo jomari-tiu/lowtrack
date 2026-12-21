@@ -6,8 +6,8 @@
         "title": {
           "type": "product-title",
           "settings": {
-            "show_vendor": true,
-            "size": "medium"
+            "show_vendor": false,
+            "size": "large"
           }
         },
         "price": {
@@ -24,7 +24,9 @@
         "description": {
           "type": "product-description",
           "settings": {
-            "collapsible": false
+            "collapsible": false,
+            "show_delivery": true,
+            "show_care": true
           }
         },
         "setup": {
@@ -53,7 +55,7 @@
     "related": {
       "type": "related-products",
       "settings": {
-        "kicker": "Same track, different lane",
+        "kicker": "Keep looking",
         "heading": "You might also like",
         "limit": 4
       }
