@@ -1,64 +1,106 @@
 {% comment %}
-  This section is used in the search template to render search results for
-  products, articles, and pages.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/search
+  Search results page (/search). A big pill search field, a count, then products
+  as product cards and pages or articles as simple text rows.
 {% endcomment %}
 
-<h1>{{ 'search.title' | t }}</h1>
+<section class="search-studio">
+  <h1 class="search-studio__title">{{ 'search.title' | t }}</h1>
 
-<form action="{{ routes.search_url }}" method="get" role="search">
-  <input
-    type="search"
-    size="50"
-    name="q"
-    value="{{ search.terms | escape }}"
-    placeholder="{{ 'search.placeholder' | t }}"
-  >
-  <button type="submit">{{ 'search.submit' | t }}</button>
-</form>
+  <form class="search-studio__form" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="visually-hidden" for="SearchPage">{{ 'search.title' | t }}</label>
+    <input id="SearchPage" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'search.overlay_placeholder' | t }}" autocomplete="off">
+    <button class="button button--small" type="submit">{{ 'search.submit' | t }}</button>
+  </form>
 
-{% if search.performed %}
-  {% if search.results_count == 0 %}
-    <p>{{ 'search.no_results_html' | t: terms: search.terms }}</p>
-  {% else %}
-    <p>{{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}</p>
+  {% if search.performed %}
+    {% if search.results_count == 0 %}
+      <p class="search-studio__count lead muted">{{ 'search.no_results_html' | t: terms: search.terms }}</p>
+      <a class="link-more" href="{{ routes.all_products_collection_url }}">{{ 'general.shop_all' | t }}</a>
+    {% else %}
+      <p class="search-studio__count lead muted">{{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}</p>
 
-    <div class="search-results">
-      {% paginate search.results by 20 %}
-        {% # Search result items may be an article, a page, or a product. %}
-        {% for result in search.results %}
-          <div class="search-result">
-            {% assign featured_image = result.featured_image | default: result.image %}
-            {% if featured_image %}
-              {% render 'image', class: 'search-result__image', image: featured_image, url: result.url, width: 400 %}
+      {% paginate search.results by 24 %}
+        <ul class="product-grid search-studio__grid" role="list">
+          {% for result in search.results %}
+            {% if result.object_type == 'product' %}
+              <li>{% render 'product-card', product: result %}</li>
+            {% else %}
+              <li class="search-studio__text">
+                <a href="{{ result.url }}">
+                  <span class="eyebrow">{{ result.object_type | capitalize }}</span>
+                  <strong>{{ result.title }}</strong>
+                  <span class="muted">{{ result.content | strip_html | truncatewords: 18 }}</span>
+                </a>
+              </li>
             {% endif %}
-            <div class="search-result__content">
-              <p>
-                {{ result.title | link_to: result.url }}
-                {% if result.price %}
-                  {{ result.price | money_with_currency }}
-                {% endif %}
-              </p>
-            </div>
-          </div>
-        {% endfor %}
+          {% endfor %}
+        </ul>
 
-        {{ paginate | default_pagination }}
+        {% if paginate.pages > 1 %}
+          <nav class="search-studio__pagination" aria-label="{{ 'collections.pagination' | t }}">
+            {{ paginate | default_pagination }}
+          </nav>
+        {% endif %}
       {% endpaginate %}
-    </div>
+    {% endif %}
   {% endif %}
-{% endif %}
+</section>
 
 {% stylesheet %}
-  .search-results {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  .search-studio {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
   }
-  .search-results .prev,
-  .search-results .page,
-  .search-results .next {
-    grid-column: 1 / -1;
+
+  .search-studio__title {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    letter-spacing: -0.02em;
+  }
+
+  .search-studio__form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 40rem;
+    padding: 0.4rem 0.4rem 0.4rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+  }
+
+  .search-studio__form:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .search-studio__form input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 1.125rem;
+    outline: none;
+  }
+
+  .search-studio__count {
+    margin-block: 2rem 1.5rem;
+  }
+
+  .search-studio__text a {
+    display: grid;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    text-decoration: none;
+  }
+
+  .search-studio__pagination {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 3rem;
   }
 {% endstylesheet %}
 

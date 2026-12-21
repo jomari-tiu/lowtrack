@@ -18,7 +18,10 @@
         "subheading": "Archive runner. Rebuilt for every day.",
         "primary_label": "Learn more",
         "secondary_label": "Buy",
-        "first_on_page": true
+        "first_on_page": true,
+        "product": "lt-77-relay",
+        "primary_url": "shopify://products/lt-77-relay",
+        "secondary_url": "shopify://products/lt-77-relay"
       }
     },
     "promo_dark": {
@@ -30,7 +33,10 @@
         "subheading": "Made for the night shift.",
         "primary_label": "Learn more",
         "secondary_label": "Buy",
-        "first_on_page": false
+        "first_on_page": false,
+        "product": "lt-81-cinder",
+        "primary_url": "shopify://products/lt-81-cinder",
+        "secondary_url": "shopify://products/lt-81-cinder"
       }
     },
     "promo_grey": {
@@ -42,7 +48,10 @@
         "subheading": "The wide fit everyone asked for.",
         "primary_label": "Learn more",
         "secondary_label": "Buy",
-        "first_on_page": false
+        "first_on_page": false,
+        "product": "lt-84-anchor",
+        "primary_url": "shopify://products/lt-84-anchor",
+        "secondary_url": "shopify://products/lt-84-anchor"
       }
     },
     "tiles": {
@@ -56,7 +65,10 @@
             "heading": "Suede",
             "subheading": "Soft on the outside. Tough underneath.",
             "primary_label": "Learn more",
-            "secondary_label": "Buy"
+            "secondary_label": "Buy",
+            "product": "lt-79-oval",
+            "primary_url": "shopify://collections/suede",
+            "secondary_url": "shopify://products/lt-79-oval"
           }
         },
         "t2": {
@@ -67,7 +79,10 @@
             "heading": "Night run",
             "subheading": "Reflective, all over.",
             "primary_label": "Learn more",
-            "secondary_label": "Buy"
+            "secondary_label": "Buy",
+            "product": "lt-90-tempo",
+            "primary_url": "shopify://products/lt-90-tempo",
+            "secondary_url": "shopify://products/lt-90-tempo"
           }
         },
         "t3": {
@@ -78,7 +93,9 @@
             "heading": "Socks",
             "subheading": "Cushioned where it counts.",
             "primary_label": "Shop socks",
-            "secondary_label": ""
+            "secondary_label": "",
+            "product": "lane-socks-3-pack",
+            "primary_url": "shopify://products/lane-socks-3-pack"
           }
         },
         "t4": {
@@ -89,7 +106,9 @@
             "heading": "Care kit",
             "subheading": "Keep them looking new.",
             "primary_label": "Shop care",
-            "secondary_label": ""
+            "secondary_label": "",
+            "product": "suede-care-kit",
+            "primary_url": "shopify://products/suede-care-kit"
           }
         }
       },
@@ -105,7 +124,8 @@
       "settings": {
         "eyebrow": "Since 1977",
         "heading": "Built from the archive.",
-        "subheading": "Every Lowtrack starts as a shoe from our own back catalogue."
+        "subheading": "Every Lowtrack starts as a shoe from our own back catalogue.",
+        "product": "lt-77-relay"
       },
       "blocks": {
         "b1": {
@@ -141,7 +161,8 @@
       "settings": {
         "heading": "The latest.",
         "subheading": "Take a look at what's new.",
-        "products_to_show": 8
+        "products_to_show": 8,
+        "collection": "new-arrivals"
       }
     },
     "cards": {
@@ -156,7 +177,8 @@
           "settings": {
             "theme": "light",
             "eyebrow": "Fit",
-            "heading": "Find your size in a minute."
+            "heading": "Find your size in a minute.",
+            "link": "shopify://pages/size-guide"
           }
         },
         "c2": {
@@ -164,7 +186,8 @@
           "settings": {
             "theme": "dark",
             "eyebrow": "Materials",
-            "heading": "Suede, nylon and recycled rubber."
+            "heading": "Suede, nylon and recycled rubber.",
+            "link": "shopify://collections/suede"
           }
         },
         "c3": {
@@ -172,7 +195,8 @@
           "settings": {
             "theme": "light",
             "eyebrow": "Care",
-            "heading": "Keep them looking new."
+            "heading": "Keep them looking new.",
+            "link": "shopify://products/suede-care-kit"
           }
         },
         "c4": {
@@ -180,7 +204,8 @@
           "settings": {
             "theme": "dark",
             "eyebrow": "Archive",
-            "heading": "Fifty years of track shoes."
+            "heading": "Fifty years of track shoes.",
+            "link": "shopify://pages/about"
           }
         },
         "c5": {
@@ -188,7 +213,8 @@
           "settings": {
             "theme": "light",
             "eyebrow": "Club",
-            "heading": "Run with us on Sundays."
+            "heading": "Run with us on Sundays.",
+            "link": "shopify://pages/contact"
           }
         }
       },

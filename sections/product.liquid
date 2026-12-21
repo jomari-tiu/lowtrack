@@ -1,47 +1,109 @@
 {% comment %}
-  Product page: image gallery on the left, and an info column built from THEME BLOCKS.
+  Product page.
 
-  The section only owns the layout and the gallery. Everything in the info column
-  (title, price, buy buttons, spec sheet, description, plus any Text or Group block)
-  is a block from /blocks, so the merchant can reorder, remove, duplicate and
-  configure each one in the theme editor without touching code.
+  - Sticky product bar (<product-subnav>): title + price + "Buy" pill. It slides in
+    under the header once the buy buttons scroll out of view.
+  - Gallery (<product-gallery>): a big stage with arrows and thumbnails. Swipe on phones,
+    arrow keys on desktop, click to open a full-screen zoom. When a colour is picked
+    it shows only that colour's photos (matched on the image alt text "... in <Color>").
+  - Info column built from THEME BLOCKS ({% content_for 'blocks' %}), so the merchant
+    can reorder title, price, buy buttons, kit, fit card and details.
 
-  - `{% content_for 'blocks' %}` renders the blocks the merchant placed, in their order.
-  - `"blocks": [{ "type": "@theme" }]` in the schema accepts every public theme block.
-  - Product blocks read the product with `closest.product`, so they don't need
-    it passed in: they find the nearest product in the page context.
-
-  data-section-id stays on the wrapper: the buy-buttons block uses it to re-render
-  this section (Section Rendering API) when the variant changes.
+  The buy-buttons block fires a "variant:change" event on [data-section-id];
+  the gallery and the sticky bar listen to it.
 {% endcomment %}
 
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign color_index = nil
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour'
+      assign color_index = forloop.index0
+    endif
+  endfor
+  assign current_color = ''
+  if color_index != nil
+    assign current_color = current_variant.options[color_index]
+  endif
+%}
+
+<product-subnav class="product-subnav full-width" aria-hidden="true">
+  <div class="product-subnav__inner">
+    <p class="product-subnav__title">{{ product.title | escape }}</p>
+    <div class="product-subnav__end">
+      <span class="product-subnav__price" data-subnav-price>{{ current_variant.price | money }}</span>
+      <a class="button button--small" href="#ProductBuy-{{ section.id }}" tabindex="-1">{{ 'products.buy' | t }}</a>
+    </div>
+  </div>
+</product-subnav>
+
 <div class="section product" data-section-id="{{ section.id }}">
-  <div class="product__gallery">
-    {% for media in product.media %}
-      <div class="product__media">
-        {% if media.media_type == 'image' %}
+  <product-gallery class="product-gallery" data-current-color="{{ current_color | escape }}">
+    <div class="product-gallery__stage">
+      <ul class="product-gallery__track" role="list" data-gallery-track>
+        {% for media in product.media %}
           {% liquid
             assign loading = 'lazy'
             if forloop.first
               assign loading = 'eager'
             endif
+            assign media_color = media.alt | split: ' in ' | last
           %}
-          {{
-            media
-            | image_url: width: 1600
-            | image_tag:
-              loading: loading,
-              widths: '600, 900, 1200, 1600',
-              sizes: '(min-width: 990px) 55vw, 100vw'
-          }}
+          <li class="product-gallery__slide" data-media-color="{{ media_color | escape }}" data-index="{{ forloop.index0 }}">
+            {% if media.media_type == 'image' %}
+              <button type="button" class="product-gallery__zoom-trigger" data-zoom aria-label="{{ 'products.zoom' | t }}">
+                {{
+                  media
+                  | image_url: width: 1800
+                  | image_tag:
+                    loading: loading,
+                    widths: '600, 900, 1200, 1800',
+                    sizes: '(min-width: 990px) 58vw, 100vw'
+                }}
+              </button>
+            {% else %}
+              {{ media | media_tag }}
+            {% endif %}
+          </li>
         {% else %}
-          {{ media | media_tag }}
-        {% endif %}
-      </div>
-    {% else %}
-      <div class="product__media">{{ 'product-1' | placeholder_svg_tag }}</div>
-    {% endfor %}
-  </div>
+          <li class="product-gallery__slide">{{ 'product-1' | placeholder_svg_tag: 'product-gallery__placeholder' }}</li>
+        {% endfor %}
+      </ul>
+
+      {% if product.media.size > 1 %}
+        <button type="button" class="product-gallery__arrow product-gallery__arrow--prev" data-gallery-prev aria-label="{{ 'general.previous' | t }}">
+          <span aria-hidden="true">&lsaquo;</span>
+        </button>
+        <button type="button" class="product-gallery__arrow product-gallery__arrow--next" data-gallery-next aria-label="{{ 'general.next' | t }}">
+          <span aria-hidden="true">&rsaquo;</span>
+        </button>
+      {% endif %}
+    </div>
+
+    {% if product.media.size > 1 %}
+      <ul class="product-gallery__thumbs" role="list">
+        {% for media in product.media %}
+          {% assign media_color = media.alt | split: ' in ' | last %}
+          <li data-media-color="{{ media_color | escape }}">
+            <button
+              type="button"
+              class="product-gallery__thumb"
+              data-thumb="{{ forloop.index0 }}"
+              aria-label="{{ 'products.show_image' | t: number: forloop.index }}"
+            >
+              {{ media.preview_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <dialog class="product-zoom" data-zoom-dialog aria-label="{{ 'products.zoom' | t }}">
+      <button type="button" class="product-zoom__close" data-zoom-close aria-label="{{ 'general.close' | t }}">&times;</button>
+      <img class="product-zoom__image" src="" alt="" width="1600" height="1200" data-zoom-image>
+    </dialog>
+  </product-gallery>
 
   <div class="product__info">
     {% content_for 'blocks' %}
@@ -52,61 +114,396 @@
   .product {
     display: grid;
     gap: 2rem;
+    padding-top: 1.5rem;
   }
 
   @media (min-width: 990px) {
     .product {
-      grid-template-columns: 1.2fr 1fr;
-      gap: 4rem;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 4.5rem;
       align-items: start;
+      padding-top: 2.5rem;
     }
 
-    .product__info {
+    .product-gallery {
       position: sticky;
-      top: 6rem;
+      top: calc(var(--header-height) + 4rem);
     }
   }
 
-  /* Mobile: swipeable row. Desktop: stacked images. */
-  .product__gallery {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 88%;
-    gap: 0.5rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-  }
-
-  @media (min-width: 990px) {
-    .product__gallery {
-      grid-auto-flow: row;
-      grid-template-columns: 1fr 1fr;
-      overflow: visible;
-    }
-
-    .product__gallery .product__media:first-child {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .product__media {
-    overflow: hidden;
-    scroll-snap-align: start;
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface);
-  }
-
-  .product__media img {
-    width: 100%;
-  }
-
-  /* The blocks stack with an even gap; each block decides its own inner layout */
   .product__info {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  /* ---------- Gallery ---------- */
+  .product-gallery {
+    display: block;
+    min-width: 0;
+  }
+
+  .product-gallery__stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-tile);
+    background-color: var(--color-surface);
+  }
+
+  .product-gallery__track {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .product-gallery__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-gallery__slide {
+    flex: 0 0 100%;
+    aspect-ratio: 4 / 3;
+    scroll-snap-align: center;
+  }
+
+  .product-gallery__slide[hidden],
+  .product-gallery__thumbs li[hidden] {
+    display: none;
+  }
+
+  .product-gallery__zoom-trigger {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .product-gallery__slide img,
+  .product-gallery__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-gallery__arrow {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0 0.15rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--color-background) 85%, transparent);
+    color: var(--color-foreground);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    translate: 0 -50%;
+    transition:
+      opacity 0.25s,
+      background-color 0.2s;
+  }
+
+  .product-gallery__arrow--prev {
+    left: 1rem;
+  }
+
+  .product-gallery__arrow--next {
+    right: 1rem;
+  }
+
+  .product-gallery__stage:hover .product-gallery__arrow,
+  .product-gallery__arrow:focus-visible {
+    opacity: 1;
+  }
+
+  .product-gallery__arrow:hover {
+    background-color: var(--color-background);
+  }
+
+  .product-gallery__arrow[disabled] {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  .product-gallery__thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-gallery__thumb {
+    display: block;
+    width: 4.5rem;
+    aspect-ratio: 4 / 3;
+    padding: 0.25rem;
+    border: 2px solid transparent;
+    border-radius: 0.85rem;
+    background-color: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .product-gallery__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-gallery__thumb[aria-current='true'] {
+    border-color: var(--color-foreground);
+  }
+
+  /* Full-screen zoom */
+  .product-zoom {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--color-background);
+  }
+
+  .product-zoom::backdrop {
+    background-color: var(--color-background);
+  }
+
+  .product-zoom[open] {
+    display: grid;
+    place-items: center;
+    animation: zoom-in 0.4s var(--ease-out);
+  }
+
+  @keyframes zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .product-zoom__image {
+    width: min(100%, 120rem);
+    height: 100%;
+    object-fit: contain;
+    cursor: zoom-out;
+  }
+
+  .product-zoom__close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* ---------- Sticky product bar ---------- */
+  .product-subnav {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 15;
+    display: block;
+    height: 0;
+    overflow: visible;
+  }
+
+  .product-subnav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 3.25rem;
+    padding-inline: max(var(--page-margin), calc((100% - 64rem) / 2));
+    background-color: color-mix(in srgb, var(--color-background) 82%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 1px 0 var(--color-border);
+    transform: translateY(-110%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform 0.4s var(--ease-out),
+      opacity 0.3s,
+      visibility 0.4s;
+  }
+
+  .product-subnav.is-visible .product-subnav__inner {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .product-subnav__title {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+
+  .product-subnav__end {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.85rem;
   }
 {% endstylesheet %}
+
+{% javascript %}
+  /*
+    Product gallery: one stage that scrolls (scroll-snap), thumbnails, arrows,
+    arrow keys, colour filtering and a full-screen zoom.
+  */
+  class ProductGallery extends HTMLElement {
+    connectedCallback() {
+      this.track = this.querySelector('[data-gallery-track]');
+      this.slides = [...this.querySelectorAll('.product-gallery__slide')];
+      this.thumbs = [...this.querySelectorAll('[data-thumb]')];
+      this.prev = this.querySelector('[data-gallery-prev]');
+      this.next = this.querySelector('[data-gallery-next]');
+      this.dialog = this.querySelector('[data-zoom-dialog]');
+      this.zoomImage = this.querySelector('[data-zoom-image]');
+      this.smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      this.thumbs.forEach((thumb) =>
+        thumb.addEventListener('click', () => this.goTo(Number(thumb.dataset.thumb)))
+      );
+      this.prev?.addEventListener('click', () => this.step(-1));
+      this.next?.addEventListener('click', () => this.step(1));
+
+      this.track.addEventListener('scroll', () => this.onScroll(), { passive: true });
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') this.step(-1);
+        if (event.key === 'ArrowRight') this.step(1);
+      });
+
+      // Zoom: open the clicked image large; click or Esc closes
+      this.querySelectorAll('[data-zoom]').forEach((button) =>
+        button.addEventListener('click', () => {
+          const img = button.querySelector('img');
+          this.zoomImage.src = img.currentSrc || img.src;
+          this.zoomImage.alt = img.alt;
+          this.dialog.showModal();
+        })
+      );
+      this.dialog?.addEventListener('click', () => this.dialog.close());
+
+      // Listen to the buy buttons for colour changes
+      const section = this.closest('[data-section-id]');
+      section?.addEventListener('variant:change', (event) => this.filter(event.detail.color));
+
+      this.filter(this.dataset.currentColor);
+    }
+
+    visibleSlides() {
+      return this.slides.filter((slide) => !slide.hidden);
+    }
+
+    /* Show only the picked colour's photos. If none match (e.g. accessories), show all. */
+    filter(color) {
+      if (color === undefined || color === null) return;
+      const matches = this.slides.filter((slide) => slide.dataset.mediaColor === color);
+      const useFilter = matches.length > 0;
+      this.slides.forEach((slide) => (slide.hidden = useFilter && slide.dataset.mediaColor !== color));
+      this.querySelectorAll('.product-gallery__thumbs li').forEach(
+        (li) => (li.hidden = useFilter && li.dataset.mediaColor !== color)
+      );
+      this.track.scrollLeft = 0;
+      this.current = 0;
+      this.update();
+    }
+
+    step(direction) {
+      const visible = this.visibleSlides();
+      const index = Math.min(visible.length - 1, Math.max(0, (this.current || 0) + direction));
+      this.goToSlide(visible[index]);
+    }
+
+    goTo(index) {
+      this.goToSlide(this.slides[index]);
+    }
+
+    goToSlide(slide) {
+      if (!slide) return;
+      this.track.scrollTo({ left: slide.offsetLeft, behavior: this.smooth ? 'smooth' : 'auto' });
+    }
+
+    onScroll() {
+      cancelAnimationFrame(this.raf);
+      this.raf = requestAnimationFrame(() => {
+        const width = this.track.clientWidth || 1;
+        this.current = Math.round(this.track.scrollLeft / width);
+        this.update();
+      });
+    }
+
+    update() {
+      const visible = this.visibleSlides();
+      const active = visible[this.current || 0];
+      this.thumbs.forEach((thumb) =>
+        thumb.setAttribute('aria-current', String(this.slides[Number(thumb.dataset.thumb)] === active))
+      );
+      if (this.prev) this.prev.disabled = !this.current;
+      if (this.next) this.next.disabled = (this.current || 0) >= visible.length - 1;
+    }
+  }
+
+  if (!customElements.get('product-gallery')) customElements.define('product-gallery', ProductGallery);
+
+  /*
+    Sticky product bar: visible while the buy buttons are off screen (scrolled past),
+    with the price kept in sync with the selected variant.
+  */
+  class ProductSubnav extends HTMLElement {
+    connectedCallback() {
+      const section = this.nextElementSibling;
+      const target = section?.querySelector('[data-buy-anchor]');
+      if (!target) return;
+
+      this.observer = new IntersectionObserver(([entry]) => {
+        const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        this.classList.toggle('is-visible', past);
+        this.setAttribute('aria-hidden', String(!past));
+        this.querySelector('a').tabIndex = past ? 0 : -1;
+      });
+      this.observer.observe(target);
+
+      section.addEventListener('variant:change', (event) => {
+        if (event.detail.price) this.querySelector('[data-subnav-price]').textContent = event.detail.price;
+      });
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+
+  if (!customElements.get('product-subnav')) customElements.define('product-subnav', ProductSubnav);
+{% endjavascript %}
 
 {% schema %}
 {

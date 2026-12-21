@@ -11,13 +11,58 @@
     (?section_id=...) and swaps in the new results, without a reload.
 {% endcomment %}
 
+{% liquid
+  # Category chips: the children of the first main-menu link that has children (e.g. "Shop")
+  assign nav_links = nil
+  for link in section.settings.nav_menu.links
+    if link.links.size > 0
+      assign nav_links = link.links
+      break
+    endif
+  endfor
+%}
+
 <div class="section collection" style="--columns: {{ section.settings.columns }};">
   <div class="collection__header">
-    <h1>{{ collection.title }}</h1>
+    <h1 class="collection__title" data-reveal>{{ collection.title }}</h1>
     {% if collection.description != blank %}
-      <div class="collection__description rte">{{ collection.description }}</div>
+      <div class="collection__description lead rte" data-reveal style="--i: 1;">{{ collection.description }}</div>
     {% endif %}
   </div>
+
+  {% if nav_links %}
+    <nav class="collection-nav" aria-label="{{ 'collections.browse' | t }}">
+      <ul role="list">
+        {% for link in nav_links %}
+          <li>
+            <a
+              class="collection-nav__chip"
+              href="{{ link.url }}"
+              {% if link.active %}
+                aria-current="page"
+              {% endif %}
+            >
+              {%- if link.object.featured_image -%}
+                {{ link.object.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+              {%- elsif link.object.products.first.featured_media -%}
+                {{ link.object.products.first.featured_media | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+              {%- endif -%}
+              <span>{{ link.title | escape }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+
+  <view-toggle class="view-toggle" role="group" aria-label="{{ 'collections.view' | t }}">
+    <button type="button" data-view="grid" aria-pressed="true" aria-label="{{ 'collections.view_grid' | t }}">
+      <span class="view-toggle__icon view-toggle__icon--grid" aria-hidden="true"></span>
+    </button>
+    <button type="button" data-view="large" aria-pressed="false" aria-label="{{ 'collections.view_large' | t }}">
+      <span class="view-toggle__icon view-toggle__icon--large" aria-hidden="true"></span>
+    </button>
+  </view-toggle>
 
   {% paginate collection.products by section.settings.products_per_page %}
     <collection-filters data-section-id="{{ section.id }}">
@@ -532,6 +577,171 @@
       flex: 1;
     }
   }
+
+  /* ==== Studio look overrides ==== */
+  .collection {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .collection__header {
+    max-width: var(--text-width);
+    margin: 0 auto 2rem;
+    text-align: center;
+  }
+
+  .collection__description {
+    max-width: none;
+  }
+
+  /* Category chips with a little product picture, scrollable on phones */
+  .collection-nav {
+    margin: 0 calc(var(--page-margin) * -1) 2.5rem;
+  }
+
+  .collection-nav ul {
+    display: flex;
+    justify-content: safe center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.25rem var(--page-margin);
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .collection-nav__chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    width: 6.5rem;
+    padding: 0.75rem 0.5rem;
+    border-radius: 1.1rem;
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+
+  .collection-nav__chip img {
+    width: 4.5rem;
+    height: 3.25rem;
+    object-fit: contain;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .collection-nav__chip:hover {
+    background-color: var(--color-surface);
+  }
+
+  .collection-nav__chip:hover img {
+    transform: translateY(-3px) scale(1.04);
+  }
+
+  .collection-nav__chip[aria-current] {
+    background-color: var(--color-surface);
+    font-weight: 600;
+  }
+
+  .filters__bar {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .filter__toggle {
+    border-radius: 999px;
+    border-color: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .filter__badge {
+    border-radius: 999px;
+  }
+
+  .filter__panel {
+    border: 0;
+    border-radius: 1.1rem;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.14);
+  }
+
+  .filter__option {
+    border-radius: 0.6rem;
+  }
+
+  .filter__check {
+    border-radius: 0.3rem;
+    border-color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
+  }
+
+  /* Grid / large view toggle */
+  .view-toggle {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    margin-bottom: -2.75rem;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .view-toggle button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .view-toggle button[aria-pressed='true'] {
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+  }
+
+  .view-toggle__icon {
+    width: 1rem;
+    height: 1rem;
+    background:
+      linear-gradient(currentcolor, currentcolor) 0 0 / 45% 45% no-repeat,
+      linear-gradient(currentcolor, currentcolor) 100% 0 / 45% 45% no-repeat,
+      linear-gradient(currentcolor, currentcolor) 0 100% / 45% 45% no-repeat,
+      linear-gradient(currentcolor, currentcolor) 100% 100% / 45% 45% no-repeat;
+  }
+
+  .view-toggle__icon--large {
+    background:
+      linear-gradient(currentcolor, currentcolor) 0 0 / 100% 45% no-repeat,
+      linear-gradient(currentcolor, currentcolor) 0 100% / 100% 45% no-repeat;
+  }
+
+  .collection.is-large .product-grid {
+    --columns: 2;
+  }
+
+  .collection.is-large .product-card__title {
+    font-size: 1.5rem;
+  }
+
+  .filters__sort {
+    margin-right: 6rem;
+  }
+
+  @media (max-width: 749px) {
+    .view-toggle {
+      display: none;
+    }
+
+    .filters__sort {
+      margin-right: 0;
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
@@ -658,6 +868,30 @@
   }
 
   if (!customElements.get('collection-filters')) customElements.define('collection-filters', CollectionFilters);
+  /* Grid / large view toggle; remembers the choice in this browser */
+  class ViewToggle extends HTMLElement {
+    connectedCallback() {
+      this.collection = this.closest('.collection');
+      this.buttons = [...this.querySelectorAll('[data-view]')];
+      let saved = 'grid';
+      try {
+        saved = localStorage.getItem('collection-view') || 'grid';
+      } catch (error) {}
+      this.set(saved);
+      this.buttons.forEach((button) => button.addEventListener('click', () => this.set(button.dataset.view, true)));
+    }
+
+    set(view, save) {
+      this.collection.classList.toggle('is-large', view === 'large');
+      this.buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+      if (!save) return;
+      try {
+        localStorage.setItem('collection-view', view);
+      } catch (error) {}
+    }
+  }
+
+  if (!customElements.get('view-toggle')) customElements.define('view-toggle', ViewToggle);
 {% endjavascript %}
 
 {% schema %}
@@ -679,6 +913,13 @@
       "step": 4,
       "label": "Products per page",
       "default": 16
+    },
+    {
+      "type": "link_list",
+      "id": "nav_menu",
+      "label": "Category chips menu",
+      "info": "Uses the children of the first link that has them",
+      "default": "main-menu"
     },
     {
       "type": "range",

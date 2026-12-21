@@ -10,7 +10,8 @@
     "scroll": "Scroll",
     "previous": "Previous",
     "next": "Next",
-    "shop_all": "Shop all"
+    "shop_all": "Shop all",
+    "close": "Close"
   },
   "header": {
     "menu": "Menu",
@@ -31,7 +32,7 @@
     "shop_all": "Shop all {{ title }}"
   },
   "products": {
-    "add_to_cart": "Add to cart",
+    "add_to_cart": "Add to bag",
     "sold_out": "Sold out",
     "unavailable": "Unavailable",
     "on_sale": "Sale",
@@ -42,7 +43,7 @@
     "placeholder_title": "Product title",
     "view": "View product",
     "sold_out_note": "This one's gone for now. Check back soon.",
-    "description": "Description",
+    "description": "Details",
     "block_needs_product": "This block shows product info. Add it to a product section.",
     "setup": {
       "heading": "Complete the kit",
@@ -69,7 +70,21 @@
       "one": "{{ count }} colorway",
       "other": "{{ count }} colorways"
     },
-    "new": "New"
+    "new": "New",
+    "buy": "Buy",
+    "zoom": "Zoom image",
+    "show_image": "Show image {{ number }}",
+    "size_guide": "Size guide",
+    "note_delivery": "Free delivery on orders over ₱5,000",
+    "note_returns": "Free returns within 30 days",
+    "from_archive": "From the {{ year }} archive",
+    "delivery_title": "Delivery and returns",
+    "delivery_text": "Free standard delivery over ₱5,000. Order before 2 pm and it ships the same working day. Unworn pairs can be returned within 30 days.",
+    "delivery_link": "Shipping and returns",
+    "care_title": "Care",
+    "care_text": "Brush suede dry with a soft brush. Spot-clean nylon with cold water and mild soap. Air-dry away from heat and stuff with paper to keep the shape.",
+    "qty_decrease": "Decrease quantity",
+    "qty_increase": "Increase quantity"
   },
   "blog": {
     "article_comments": "Comments",
@@ -78,7 +93,11 @@
     "comment_form_email": "Email",
     "comment_form_name": "Name",
     "comment_form_submit": "Post",
-    "comment_form_title": "Add a comment"
+    "comment_form_title": "Add a comment",
+    "eyebrow": "Journal",
+    "read_more": "Read more",
+    "empty": "No stories yet.",
+    "back": "More from {{ blog }}"
   },
   "cart": {
     "checkout": "Check out",
@@ -93,7 +112,13 @@
     "drawer_empty_heading": "Nothing packed yet",
     "view_cart": "View full cart",
     "increase": "Increase quantity of {{ title }}",
-    "decrease": "Decrease quantity of {{ title }}"
+    "decrease": "Decrease quantity of {{ title }}",
+    "free_shipping_remaining_html": "You're <strong>{{ amount }}</strong> away from free delivery.",
+    "free_shipping_done": "Your order ships free.",
+    "items_count": {
+      "one": "{{ count }} item in your bag.",
+      "other": "{{ count }} items in your bag."
+    }
   },
   "customers": {
     "login": {
@@ -120,7 +145,12 @@
       "remove": "Remove filter",
       "clear_all": "Clear all",
       "no_results": "No products match these filters."
-    }
+    },
+    "browse": "Browse categories",
+    "view": "Layout",
+    "view_grid": "Small tiles",
+    "view_large": "Large tiles",
+    "all_eyebrow": "Shop"
   },
   "newsletter": {
     "heading": "Newsletter",
@@ -159,8 +189,11 @@
     "title": "Search",
     "placeholder": "Search articles, pages, or products",
     "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}",
+    "no_results_html": "Nothing found for {{ terms }}. Try a model number like LT-77, or a color.",
+    "results_for_html": {
+      "one": "{{ count }} result for {{ terms }}",
+      "other": "{{ count }} results for {{ terms }}"
+    },
     "close": "Close",
     "overlay_placeholder": "What are you looking for?",
     "popular": "Popular",
@@ -174,13 +207,56 @@
     "copyright": "Copyright © {{ year }} {{ shop }}. All rights reserved."
   },
   "not_found": {
-    "eyebrow": "Error 404 — False start",
-    "search_placeholder": "Search shoes, sizes, colorways…",
+    "eyebrow": "Error 404",
+    "search_placeholder": "Search shoes, sizes, colors",
     "links_label": "Ways back",
-    "home": "Back to the start line",
+    "home": "Back to the start",
     "shop_all": "Shop all products",
     "sign_expert": "Did not start",
     "sign_run": "Lane",
     "sign_closed": "DNS"
+  },
+  "size_guide": {
+    "us_men": "US men's",
+    "us_women": "US women's",
+    "uk": "UK",
+    "eu": "EU",
+    "us": "US",
+    "foot_cm": "Foot (cm)",
+    "chart_note": "Women's sizes are 1.5 larger than men's. Lowtrack shoes are unisex and listed in US men's sizes.",
+    "finder_title": "Find your size",
+    "finder_text": "Measure your foot from heel to longest toe, then slide to that length.",
+    "foot_length": "Foot length",
+    "foot_shape": "Foot shape",
+    "shape_standard": "Standard",
+    "shape_wide": "Wide",
+    "your_size": "Your Lowtrack size",
+    "wide_tip": "With a wide foot, try a Wide-fit model like the LT-84 Anchor, or go up half a size.",
+    "shop_cta": "Shop shoes",
+    "chart_title": "Size chart",
+    "measure_title": "How to measure",
+    "step_1": "Stand on a sheet of paper with your heel against a wall, in the socks you run in.",
+    "step_2": "Mark the tip of your longest toe, then measure from the wall to the mark in centimetres.",
+    "step_3": "Measure both feet in the evening, when they are largest, and use the longer one.",
+    "fits_title": "Our three fits",
+    "fit_1_name": "Narrow",
+    "fit_1_text": "Cut on the slim racing last. Snug through the midfoot; go up half a size if you are between sizes.",
+    "fit_2_name": "Standard",
+    "fit_2_text": "Our everyday fit. Take your usual size.",
+    "fit_3_name": "Wide",
+    "fit_3_text": "Extra room in the toe box and forefoot, with the same locked-in heel."
+  },
+  "contact": {
+    "email_us": "Email",
+    "hours": "Replies",
+    "topic": "What's it about?",
+    "topics": "An order|Sizing|Returns|Something else",
+    "name": "Name",
+    "email": "Email",
+    "order": "Order number (optional)",
+    "message": "Message",
+    "send": "Send message",
+    "success_title": "Thanks, message sent.",
+    "success_text": "A real runner will reply within a day."
   }
 }

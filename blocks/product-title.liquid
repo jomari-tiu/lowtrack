@@ -10,10 +10,16 @@
 
 {% if product %}
   <div class="product-title product-title--{{ block.settings.size }}" {{ block.shopify_attributes }}>
-    {% if block.settings.show_vendor and product.vendor != blank %}
+    {% if product.tags contains 'new' %}
+      <p class="product-title__new eyebrow eyebrow--accent">{{ 'products.new' | t }}</p>
+    {% elsif block.settings.show_vendor and product.vendor != blank %}
       <p class="product-title__vendor eyebrow">{{ product.vendor | escape }}</p>
     {% endif %}
     <h1 class="product-title__heading">{{ product.title | escape }}</h1>
+    {% assign archive_year = product.metafields.custom.archive_year.value %}
+    {% if archive_year != blank %}
+      <p class="product-title__sub">{{ 'products.from_archive' | t: year: archive_year }}</p>
+    {% endif %}
   </div>
 {% elsif request.design_mode %}
   {% render 'block-needs-product', block: block %}
@@ -23,7 +29,11 @@
   .product-title {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.4rem;
+  }
+
+  .product-title__sub {
+    color: var(--color-muted);
   }
 
   .product-title__vendor {
@@ -35,8 +45,8 @@
   }
 
   .product-title--large .product-title__heading {
-    font-size: calc(clamp(2.5rem, 4vw + 1rem, 4.5rem) * var(--heading-scale));
-    line-height: 0.9;
+    font-size: calc(clamp(2.25rem, 2.5vw + 1rem, 3.5rem) * var(--heading-scale));
+    line-height: 1.02;
   }
 {% endstylesheet %}
 
