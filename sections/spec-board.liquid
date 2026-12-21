@@ -1,189 +1,127 @@
 {% comment %}
-  "Meet facts board": a strip of store facts styled like a stadium results board. Each fact is a block (label / value / note).
-
-  Interaction: the value decodes like a split-flap board when it scrolls into
-  view, and again on hover (data-scramble, see motion.js).
+  "Why buy here" row: a two-tone headline, then up to four white cards on
+  light grey, each with a big short value ("Free", "30 days"), a label and a note.
+  Values decode letter by letter when they scroll into view (data-scramble, see motion.js).
   Screen readers get the plain value; the animated copy is aria-hidden.
 {% endcomment %}
 
-<section class="spec-board full-width">
-  <div class="spec-board__head">
-    <p class="eyebrow">{{ section.settings.title | escape }}</p>
-    <p class="eyebrow spec-board__status">
-      <span class="spec-board__dot" aria-hidden="true"></span>
-      {{ section.settings.status | escape }}
-    </p>
-  </div>
+<section class="why full-width">
+  <div class="why__inner">
+    <h2 class="why__heading" data-reveal>
+      {{ section.settings.title | escape }}
+      {% if section.settings.status != blank %}
+        <span class="why__sub">{{ section.settings.status | escape }}</span>
+      {% endif %}
+    </h2>
 
-  <dl class="spec-board__grid" style="--cols: {{ section.blocks.size }};">
-    {% for block in section.blocks %}
-      <div class="spec-board__cell" data-scramble-trigger {{ block.shopify_attributes }}>
-        <dt class="spec-board__label eyebrow">
-          <span class="muted">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-          {{ block.settings.label | escape }}
-        </dt>
-        <dd class="spec-board__value">
-          <span class="visually-hidden">{{ block.settings.value | escape }}</span>
-          <span class="display" aria-hidden="true" data-scramble>{{ block.settings.value | escape }}</span>
-        </dd>
-        {% if block.settings.note != blank %}
-          <dd class="spec-board__note muted">{{ block.settings.note | escape }}</dd>
-        {% endif %}
-      </div>
-    {% endfor %}
-  </dl>
+    <dl class="why__grid">
+      {% for block in section.blocks %}
+        <div class="why__card" data-reveal data-scramble-trigger style="--i: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
+          <dt class="why__label">{{ block.settings.label | escape }}</dt>
+          <dd class="why__value">
+            <span class="visually-hidden">{{ block.settings.value | escape }}</span>
+            <span aria-hidden="true" data-scramble>{{ block.settings.value | escape }}</span>
+          </dd>
+          {% if block.settings.note != blank %}
+            <dd class="why__note">{{ block.settings.note | escape }}</dd>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </dl>
+  </div>
 </section>
 
 {% stylesheet %}
-  /* A stadium results board: navy panel, gold lamp-lit values, lane numbers */
-  .spec-board {
-    --board-bg: var(--color-foreground);
-    --board-line: rgb(255 255 255 / 0.14);
-
-    margin-block: 1rem;
-    padding: 1.25rem var(--page-margin) 0;
-    background-color: var(--board-bg);
-    /* Faint dot grid, like the bulbs of an old scoreboard */
-    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.5px);
-    background-size: 6px 6px;
-    color: var(--color-background);
+  .why {
+    padding-block: clamp(4rem, 8vw, 6.5rem);
+    background-color: var(--color-surface);
   }
 
-  .spec-board .muted {
-    color: rgb(255 255 255 / 0.5);
+  .why__inner {
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
   }
 
-  .spec-board__head {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--board-line);
+  .why__heading {
+    max-width: 40rem;
+    margin-bottom: 2.5rem;
+    font-size: calc(clamp(2rem, 4.5vw, 3.5rem) * var(--heading-scale));
   }
 
-  .spec-board__status {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-gold);
+  .why__sub {
+    color: var(--color-muted);
   }
 
-  .spec-board__dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background-color: var(--color-accent);
-    box-shadow: 0 0 8px var(--color-accent);
-    animation: spec-pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes spec-pulse {
-    50% {
-      opacity: 0.35;
-    }
-  }
-
-  .spec-board__grid {
+  .why__grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .spec-board__cell {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.5rem 1rem 1.75rem 0;
-    border-bottom: 1px solid var(--board-line);
-  }
-
-  .spec-board__cell:nth-child(even) {
-    padding-left: 1rem;
-    border-left: 1px solid var(--board-line);
-  }
-
-  .spec-board__label {
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  .spec-board__value,
-  .spec-board__note {
+    gap: 1rem;
     margin: 0;
   }
 
-  .spec-board__value .display {
-    display: block;
-    color: var(--color-gold);
-    font-size: calc(clamp(2rem, 4vw, 3.5rem) * var(--heading-scale));
-    line-height: 1;
-    white-space: nowrap;
-    text-shadow: 0 0 18px rgb(224 168 46 / 0.35);
+  .why__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.75rem;
+    border-radius: var(--radius-tile);
+    background-color: var(--color-background);
   }
 
-  .spec-board__note {
+  .why__label {
     font-size: 0.85rem;
+    font-weight: 600;
   }
 
-  /* The board sits on the lane stripe */
-  .spec-board::after {
-    content: '';
-    display: block;
-    height: 6px;
-    margin-inline: calc(var(--page-margin) * -1);
-    background: var(--lane-stripe);
+  .why__value {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-accent);
+  }
+
+  .why__note {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-muted);
   }
 
   @media (min-width: 990px) {
-    .spec-board__grid {
-      grid-template-columns: repeat(var(--cols, 4), 1fr);
+    .why__grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
     }
 
-    .spec-board__cell {
-      padding: 2rem 1.5rem 2.25rem;
-      border-bottom: 0;
-    }
-
-    .spec-board__cell:nth-child(even) {
-      padding-left: 1.5rem;
-    }
-
-    .spec-board__cell:first-child {
-      padding-left: 0;
-    }
-
-    .spec-board__cell + .spec-board__cell {
-      border-left: 1px solid var(--board-line);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .spec-board__dot {
-      animation: none;
+    .why__card {
+      min-height: 15rem;
     }
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "Meet facts board",
+  "name": "Why buy here",
   "settings": [
     {
       "type": "text",
       "id": "title",
-      "label": "Title",
-      "default": "Meet facts"
+      "label": "Headline",
+      "default": "Why buy from Lowtrack."
     },
     {
       "type": "text",
       "id": "status",
-      "label": "Status text",
-      "default": "Track is open"
+      "label": "Headline, second part (grey)",
+      "default": "Small things that make a difference."
     }
   ],
   "blocks": [
     {
       "type": "spec",
-      "name": "Fact",
+      "name": "Reason",
       "settings": [
         { "type": "text", "id": "label", "label": "Label", "default": "Shipping" },
         { "type": "text", "id": "value", "label": "Value", "info": "Keep it short: 1–3 words", "default": "Free" },
@@ -194,7 +132,7 @@
   "max_blocks": 4,
   "presets": [
     {
-      "name": "Meet facts board",
+      "name": "Why buy here",
       "category": "Trust",
       "blocks": [
         { "type": "spec", "settings": { "label": "Shipping", "value": "Free", "note": "On orders over ₱5000" } },

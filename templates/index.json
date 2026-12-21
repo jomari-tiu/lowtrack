@@ -10,16 +10,195 @@
 {
   "sections": {
     "hero": {
-      "type": "track-hero",
+      "type": "promo-tile",
       "settings": {
-        "kicker": "Spring 27 archive reissues",
-        "heading": "Run\nit back",
-        "text": "<p>Track shoes from the 70s and 80s archive, rebuilt for everyday miles.</p>",
-        "button_label": "Shop the lineup",
-        "button_link": "",
-        "show_runner": true,
-        "lap_seconds": 9
+        "theme": "light",
+        "eyebrow": "New",
+        "heading": "LT-77 Relay",
+        "subheading": "Archive runner. Rebuilt for every day.",
+        "primary_label": "Learn more",
+        "secondary_label": "Buy",
+        "first_on_page": true
       }
+    },
+    "promo_dark": {
+      "type": "promo-tile",
+      "settings": {
+        "theme": "dark",
+        "eyebrow": "",
+        "heading": "LT-81 Cinder",
+        "subheading": "Made for the night shift.",
+        "primary_label": "Learn more",
+        "secondary_label": "Buy",
+        "first_on_page": false
+      }
+    },
+    "promo_grey": {
+      "type": "promo-tile",
+      "settings": {
+        "theme": "grey",
+        "eyebrow": "Back in stock",
+        "heading": "LT-84 Anchor",
+        "subheading": "The wide fit everyone asked for.",
+        "primary_label": "Learn more",
+        "secondary_label": "Buy",
+        "first_on_page": false
+      }
+    },
+    "tiles": {
+      "type": "tile-grid",
+      "blocks": {
+        "t1": {
+          "type": "tile",
+          "settings": {
+            "theme": "grey",
+            "eyebrow": "",
+            "heading": "Suede",
+            "subheading": "Soft on the outside. Tough underneath.",
+            "primary_label": "Learn more",
+            "secondary_label": "Buy"
+          }
+        },
+        "t2": {
+          "type": "tile",
+          "settings": {
+            "theme": "dark",
+            "eyebrow": "",
+            "heading": "Night run",
+            "subheading": "Reflective, all over.",
+            "primary_label": "Learn more",
+            "secondary_label": "Buy"
+          }
+        },
+        "t3": {
+          "type": "tile",
+          "settings": {
+            "theme": "dark",
+            "eyebrow": "New",
+            "heading": "Socks",
+            "subheading": "Cushioned where it counts.",
+            "primary_label": "Shop socks",
+            "secondary_label": ""
+          }
+        },
+        "t4": {
+          "type": "tile",
+          "settings": {
+            "theme": "grey",
+            "eyebrow": "",
+            "heading": "Care kit",
+            "subheading": "Keep them looking new.",
+            "primary_label": "Shop care",
+            "secondary_label": ""
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ]
+    },
+    "showcase": {
+      "type": "scroll-showcase",
+      "settings": {
+        "eyebrow": "Since 1977",
+        "heading": "Built from the archive.",
+        "subheading": "Every Lowtrack starts as a shoe from our own back catalogue."
+      },
+      "blocks": {
+        "b1": {
+          "type": "beat",
+          "settings": {
+            "heading": "Suede that softens with you.",
+            "text": "Split-grain uppers break in over the first week and keep their shape for years."
+          }
+        },
+        "b2": {
+          "type": "beat",
+          "settings": {
+            "heading": "A sole cut on the cinder.",
+            "text": "The herringbone outsole is redrawn from the original 1977 track spike plate."
+          }
+        },
+        "b3": {
+          "type": "beat",
+          "settings": {
+            "heading": "Light enough to forget.",
+            "text": "Under 300 g a shoe, so the miles stay easy."
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    "latest": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "The latest.",
+        "subheading": "Take a look at what's new.",
+        "products_to_show": 8
+      }
+    },
+    "cards": {
+      "type": "card-carousel",
+      "settings": {
+        "heading": "Get to know Lowtrack.",
+        "subheading": "The shoes and the story."
+      },
+      "blocks": {
+        "c1": {
+          "type": "card",
+          "settings": {
+            "theme": "light",
+            "eyebrow": "Fit",
+            "heading": "Find your size in a minute."
+          }
+        },
+        "c2": {
+          "type": "card",
+          "settings": {
+            "theme": "dark",
+            "eyebrow": "Materials",
+            "heading": "Suede, nylon and recycled rubber."
+          }
+        },
+        "c3": {
+          "type": "card",
+          "settings": {
+            "theme": "light",
+            "eyebrow": "Care",
+            "heading": "Keep them looking new."
+          }
+        },
+        "c4": {
+          "type": "card",
+          "settings": {
+            "theme": "dark",
+            "eyebrow": "Archive",
+            "heading": "Fifty years of track shoes."
+          }
+        },
+        "c5": {
+          "type": "card",
+          "settings": {
+            "theme": "light",
+            "eyebrow": "Club",
+            "heading": "Run with us on Sundays."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
     },
     "conditions": {
       "type": "spec-board",
@@ -64,108 +243,8 @@
         "support"
       ],
       "settings": {
-        "title": "Meet facts",
-        "status": "Track is open"
-      }
-    },
-    "rail": {
-      "type": "featured-collection",
-      "settings": {
-        "kicker": "In the paddock",
-        "heading": "Fresh off\nthe cinder",
-        "products_to_show": 8
-      }
-    },
-    "collections": {
-      "type": "collection-list",
-      "settings": {
-        "kicker": "Index",
-        "heading": "Shop by category",
-        "limit": 6
-      }
-    },
-    "story": {
-      "type": "image-with-text",
-      "blocks": {
-        "eyebrow": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Since 1977</p>",
-            "style": "eyebrow",
-            "muted": false
-          }
-        },
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Cut on\nthe cinder",
-            "size": "section",
-            "tag": "h2",
-            "parallax": false
-          }
-        },
-        "text": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Every model starts in our archive of track spikes and trainers from 1977 to 1989. We keep the lines, swap in modern foam and rubber, and test every pair on the oval.</p>",
-            "style": "lead",
-            "muted": true
-          }
-        },
-        "stats": {
-          "type": "group",
-          "settings": {
-            "layout_direction": "group--horizontal",
-            "gap": 0,
-            "padding": 0,
-            "divider": true
-          },
-          "blocks": {
-            "stat-1": {
-              "type": "stat",
-              "settings": {
-                "value": "48",
-                "label": "Archive models"
-              }
-            },
-            "stat-2": {
-              "type": "stat",
-              "settings": {
-                "value": "1,200+",
-                "label": "Club runners"
-              }
-            },
-            "stat-3": {
-              "type": "stat",
-              "settings": {
-                "value": "100%",
-                "label": "Recycled boxes"
-              }
-            }
-          },
-          "block_order": [
-            "stat-1",
-            "stat-2",
-            "stat-3"
-          ]
-        },
-        "button": {
-          "type": "button",
-          "settings": {
-            "label": "Our archive",
-            "style": "secondary"
-          }
-        }
-      },
-      "block_order": [
-        "eyebrow",
-        "heading",
-        "text",
-        "stats",
-        "button"
-      ],
-      "settings": {
-        "layout": "story--image-left"
+        "title": "Why buy from Lowtrack.",
+        "status": "Small things that make a difference."
       }
     },
     "newsletter": {
@@ -175,8 +254,8 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "heading": "First\nto the line",
-            "size": "display",
+            "heading": "Be first in line.",
+            "size": "section",
             "tag": "h2",
             "parallax": false
           }
@@ -185,7 +264,7 @@
           "type": "group",
           "settings": {
             "layout_direction": "group--vertical",
-            "alignment": "flex-start",
+            "alignment": "center",
             "gap": 24,
             "padding": 0,
             "divider": false
@@ -194,9 +273,9 @@
             "text": {
               "type": "text",
               "settings": {
-                "text": "<p>Drops, restocks and meet notes. 10% off your first order.</p>",
+                "text": "<p>New colorways, restocks and early access. 10% off your first pair.</p>",
                 "style": "lead",
-                "muted": false
+                "muted": true
               }
             },
             "signup": {
@@ -214,23 +293,17 @@
         "heading",
         "side"
       ]
-    },
-    "start_list": {
-      "type": "start-list",
-      "settings": {
-        "kicker": "Heat 1 start list",
-        "heading": "Toe on\nthe line",
-        "limit": 6
-      }
     }
   },
   "order": [
     "hero",
+    "promo_dark",
+    "promo_grey",
+    "tiles",
+    "latest",
+    "showcase",
+    "cards",
     "conditions",
-    "start_list",
-    "rail",
-    "collections",
-    "story",
     "newsletter"
   ]
 }

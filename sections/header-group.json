@@ -14,14 +14,13 @@
     "announcement": {
       "type": "announcement-bar",
       "settings": {
-        "text": "Free shipping on orders over ₱5,000 — Spring 27 reissues are in"
+        "text": "Free shipping on orders over ₱5,000. Spring 27 reissues are here."
       }
     },
     "header": {
       "type": "header",
       "settings": {
-        "menu": "main-menu",
-        "transparent_on_home": false
+        "menu": "main-menu"
       }
     }
   },

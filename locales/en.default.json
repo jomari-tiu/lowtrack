@@ -7,7 +7,10 @@
   "general": {
     "skip_to_content": "Skip to content",
     "view_all": "View all",
-    "scroll": "Scroll"
+    "scroll": "Scroll",
+    "previous": "Previous",
+    "next": "Next",
+    "shop_all": "Shop all"
   },
   "header": {
     "menu": "Menu",
@@ -22,7 +25,10 @@
     "greeting": "Hi, {{ name }}",
     "log_in": "Log in",
     "signed_in": "Signed in",
-    "your_account": "Your account"
+    "your_account": "Your account",
+    "explore": "Explore {{ title }}",
+    "quick_links": "Quick links",
+    "shop_all": "Shop all {{ title }}"
   },
   "products": {
     "add_to_cart": "Add to cart",
@@ -63,7 +69,7 @@
       "one": "{{ count }} colorway",
       "other": "{{ count }} colorways"
     },
-    "model_number": "Model {{ number }}"
+    "new": "New"
   },
   "blog": {
     "article_comments": "Comments",
@@ -165,7 +171,7 @@
   },
   "footer": {
     "about": "About",
-    "finish": "Finish"
+    "copyright": "Copyright © {{ year }} {{ shop }}. All rights reserved."
   },
   "not_found": {
     "eyebrow": "Error 404 — False start",
@@ -176,16 +182,5 @@
     "sign_expert": "Did not start",
     "sign_run": "Lane",
     "sign_closed": "DNS"
-  },
-  "sections": {
-    "track_hero": {
-      "now_running": "Now running"
-    },
-    "start_list": {
-      "lane": "Lane",
-      "model": "Model",
-      "colorways": "Colorways",
-      "price": "Price"
-    }
   }
 }

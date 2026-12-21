@@ -1,8 +1,7 @@
 {% doc %}
-  A product card for grids and rails, styled as a tile from a track meet:
-  rounded surface card, lane lines behind the shoe, the model number on a race
-  bib, title in the slanted heading face, colorway count and a mono price.
-  The second image swaps in on hover and a lane-marker arrow turns to point at you.
+  A product card for grids and rails, "studio" style: the shoe centered on a
+  light-grey rounded card, then a "New" / "Sale" label, the name, small colour
+  dots and the price. The second image fades in on hover.
   Pass no product to render a placeholder card (used in the theme editor).
 
   @param {product} [product] - The product to render
@@ -19,10 +18,15 @@
   endif
   assign second_image = product.images[1]
   assign image_alt = product.featured_media.alt | default: product.title
-  assign colorways = product.options_by_name['Color'].values.size | default: 0
   assign show_hover_image = false
   if settings.card_show_second_image and second_image
     assign show_hover_image = true
+  endif
+
+  assign color_option = product.options_by_name['Color']
+  assign is_new = false
+  if product.tags contains 'new'
+    assign is_new = true
   endif
 %}
 
@@ -38,7 +42,7 @@
       </div>
     </div>
   {% else %}
-    <a class="product-card__tile product-card__link" href="{{ product.url }}">
+    <a class="product-card__tile" href="{{ product.url }}">
       <div class="product-card__media{% if show_hover_image %} product-card__media--hover{% endif %}">
         {% if product.featured_media %}
           {{
@@ -47,47 +51,51 @@
             | image_tag:
               loading: loading,
               widths: '360, 540, 720, 1000',
-              sizes: '(min-width: 990px) 26vw, 72vw',
+              sizes: '(min-width: 990px) 25vw, 50vw',
               alt: image_alt
           }}
           {% if show_hover_image %}
             {{
               second_image
               | image_url: width: 1000
-              | image_tag: loading: 'lazy', widths: '360, 540, 720, 1000', sizes: '(min-width: 990px) 26vw, 72vw', alt: ''
+              | image_tag: loading: 'lazy', widths: '360, 540, 720, 1000', sizes: '(min-width: 990px) 25vw, 50vw', alt: ''
             }}
           {% endif %}
         {% else %}
           {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
         {% endif %}
-
-        <div class="product-card__badges">
-          {% if product.available == false %}
-            <span class="badge">{{ 'products.sold_out' | t }}</span>
-          {% elsif product.compare_at_price > product.price %}
-            <span class="badge badge--sale">{{ 'products.on_sale' | t }}</span>
-          {% endif %}
-        </div>
-
-        <div class="product-card__bib">
-          {% render 'bib', product: product %}
-        </div>
       </div>
 
       <div class="product-card__info">
-        <div class="product-card__text">
-          {% if settings.card_show_vendor %}
-            <p class="product-card__vendor eyebrow">{{ product.vendor }}</p>
-          {% endif %}
-          <p class="product-card__title">{{ product.title | escape }}</p>
-          {% if colorways > 1 %}
-            <p class="product-card__colorways eyebrow">{{ 'products.colorways' | t: count: colorways }}</p>
-          {% endif %}
-        </div>
-        <div class="product-card__end">
-          {% render 'price', target: product, show_from: true %}
-          <span class="product-card__arrow" aria-hidden="true">&rarr;</span>
-        </div>
+        {% if product.available == false %}
+          <p class="badge product-card__badge">{{ 'products.sold_out' | t }}</p>
+        {% elsif product.compare_at_price > product.price %}
+          <p class="badge badge--sale product-card__badge">{{ 'products.on_sale' | t }}</p>
+        {% elsif is_new %}
+          <p class="badge product-card__badge">{{ 'products.new' | t }}</p>
+        {% endif %}
+
+        {% if settings.card_show_vendor %}
+          <p class="product-card__vendor">{{ product.vendor }}</p>
+        {% endif %}
+
+        <p class="product-card__title">{{ product.title | escape }}</p>
+
+        {% if color_option.values.size > 1 %}
+          <ul class="product-card__swatches" role="list" aria-label="{{ 'products.colorways' | t: count: color_option.values.size }}">
+            {% for value in color_option.values limit: 6 %}
+              {% liquid
+                assign swatch_color = value.swatch.color
+                if swatch_color == blank
+                  assign swatch_color = value | downcase | split: ' ' | last
+                endif
+              %}
+              <li class="product-card__swatch" style="--swatch: {{ swatch_color }};" title="{{ value | escape }}"></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        {% render 'price', target: product, show_from: true %}
       </div>
     </a>
   {% endif %}
@@ -102,7 +110,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 0.6rem;
+    overflow: hidden;
     border-radius: var(--radius-card);
     background-color: var(--color-surface);
     color: var(--color-foreground);
@@ -112,19 +120,10 @@
       box-shadow 0.5s var(--ease-out);
   }
 
-  /* The shoe sits on a little patch of track: paper lane lines over cinder-tinted paper */
   .product-card__media {
     position: relative;
     aspect-ratio: var(--card-image-ratio);
-    overflow: hidden;
-    border-radius: calc(var(--radius-card) - 0.6rem);
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        transparent 0 calc(20% - 1px),
-        rgb(255 255 255 / 0.55) calc(20% - 1px) 20%
-      ),
-      color-mix(in srgb, var(--color-accent) 9%, var(--color-background));
+    margin: 1.25rem 1.25rem 0;
   }
 
   .product-card__media img,
@@ -133,125 +132,81 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transition:
-      opacity 0.6s var(--ease-out),
-      transform 1.2s var(--ease-out);
+      opacity 0.5s var(--ease-out),
+      transform 0.8s var(--ease-out);
+  }
+
+  /* Product shots usually have a white background: blend them into the grey card */
+  .product-card__media img {
+    mix-blend-mode: multiply;
+  }
+
+  .product-card__placeholder {
+    fill: var(--color-foreground);
+    opacity: 0.15;
   }
 
   .product-card__media--hover img + img {
     opacity: 0;
   }
 
-  .product-card__badges {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-  }
-
-  .product-card__bib {
-    position: absolute;
-    right: 0.75rem;
-    bottom: 0.75rem;
-    transform: rotate(-3deg);
-    transition: transform 0.5s var(--ease-out);
-  }
-
   .product-card__info {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
+    flex-direction: column;
+    gap: 0.3rem;
     flex-grow: 1;
-    padding: 1rem 0.5rem 0.4rem;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 
   .product-card__vendor {
-    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
     color: var(--color-muted);
   }
 
   .product-card__title {
     font-family: var(--font-heading--family);
     font-weight: var(--font-heading--weight);
-    font-style: italic;
-    font-size: 1.3rem;
-    line-height: 1;
-    text-transform: uppercase;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
 
-  .product-card__colorways {
-    margin-top: 0.4rem;
-    color: var(--color-muted);
-  }
-
-  .product-card__end {
+  .product-card__swatches {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.6rem;
-    flex-shrink: 0;
+    gap: 0.35rem;
+    margin: 0.2rem 0 0.1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-card__swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background-color: var(--swatch, var(--color-muted));
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
   }
 
   .product-card__info .price {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0;
-  }
-
-  /* Lane-marker arrow: sits at an angle, straightens and fills cinder on hover */
-  .product-card__arrow {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 1.5px solid var(--color-foreground);
-    border-radius: 50%;
-    transform: rotate(-45deg);
-    transition:
-      transform 0.5s var(--ease-out),
-      background-color 0.3s,
-      color 0.3s,
-      border-color 0.3s;
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-size: 0.95rem;
   }
 
   @media (hover: hover) {
-    .product-card__link:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 0 -8px var(--color-accent);
+    .product-card__tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
     }
 
-    .product-card__link:hover .product-card__media img {
-      transform: scale(1.05) rotate(-2deg);
+    .product-card__tile:hover .product-card__media img {
+      transform: scale(1.04);
     }
 
-    .product-card__link:hover .product-card__media--hover img + img {
+    .product-card__tile:hover .product-card__media--hover img + img {
       opacity: 1;
-    }
-
-    .product-card__link:hover .product-card__bib {
-      transform: rotate(2deg) translateY(-2px);
-    }
-
-    .product-card__link:hover .product-card__arrow {
-      transform: none;
-      background-color: var(--color-accent);
-      border-color: var(--color-accent);
-      color: var(--color-accent-text);
-    }
-  }
-
-  .product-card__link:focus-visible {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .product-card__tile,
-    .product-card__media img,
-    .product-card__bib,
-    .product-card__arrow {
-      transition: none;
     }
   }
 {% endstylesheet %}

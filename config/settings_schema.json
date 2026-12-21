@@ -17,13 +17,13 @@
       {
         "type": "font_picker",
         "id": "type_heading_font",
-        "default": "oswald_n6",
+        "default": "inter_n6",
         "label": "Headings"
       },
       {
         "type": "font_picker",
         "id": "type_primary_font",
-        "default": "instrument_sans_n4",
+        "default": "inter_n4",
         "label": "Body"
       },
       {
@@ -46,8 +46,14 @@
         "id": "max_page_width",
         "label": "t:labels.page_width",
         "options": [
-          { "value": "90rem", "label": "t:options.page_width.narrow" },
-          { "value": "110rem", "label": "t:options.page_width.wide" }
+          {
+            "value": "90rem",
+            "label": "t:options.page_width.narrow"
+          },
+          {
+            "value": "110rem",
+            "label": "t:options.page_width.wide"
+          }
         ],
         "default": "90rem"
       },
@@ -79,38 +85,38 @@
       {
         "type": "color",
         "id": "background_color",
-        "default": "#F2EBDD",
+        "default": "#FFFFFF",
         "label": "t:labels.background"
       },
       {
         "type": "color",
         "id": "foreground_color",
-        "default": "#1D2A3A",
+        "default": "#1D1D1F",
         "label": "Text"
       },
       {
         "type": "color",
         "id": "surface_color",
-        "default": "#E6DCC8",
+        "default": "#F5F5F7",
         "label": "Secondary background",
         "info": "Used for cards, the announcement bar and alternating sections"
       },
       {
         "type": "color",
         "id": "accent_color",
-        "default": "#B5452B",
+        "default": "#C2410C",
         "label": "Buttons"
       },
       {
         "type": "color",
         "id": "accent_text_color",
-        "default": "#F2EBDD",
+        "default": "#FFFFFF",
         "label": "Button text"
       },
       {
         "type": "color",
         "id": "sale_color",
-        "default": "#9C2F1C",
+        "default": "#C2410C",
         "label": "Sale price and badges"
       }
     ]
@@ -122,31 +128,31 @@
         "type": "range",
         "id": "button_radius",
         "min": 0,
-        "max": 40,
+        "max": 100,
         "step": 2,
         "unit": "px",
         "label": "Button corner radius",
-        "default": 40
+        "default": 100
       },
       {
         "type": "range",
         "id": "card_radius",
         "min": 0,
-        "max": 24,
+        "max": 40,
         "step": 2,
         "unit": "px",
         "label": "Image and card corner radius",
-        "default": 20
+        "default": 28
       },
       {
         "type": "range",
         "id": "input_corner_radius",
         "min": 0,
-        "max": 10,
+        "max": 24,
         "step": 1,
         "unit": "px",
         "label": "t:labels.input_corner_radius",
-        "default": 10
+        "default": 12
       }
     ]
   },
@@ -180,11 +186,20 @@
         "id": "card_image_ratio",
         "label": "Image shape",
         "options": [
-          { "value": "1 / 1", "label": "Square" },
-          { "value": "3 / 4", "label": "Portrait" },
-          { "value": "4 / 3", "label": "Landscape" }
+          {
+            "value": "1 / 1",
+            "label": "Square"
+          },
+          {
+            "value": "3 / 4",
+            "label": "Portrait"
+          },
+          {
+            "value": "4 / 3",
+            "label": "Landscape"
+          }
         ],
-        "default": "3 / 4"
+        "default": "1 / 1"
       },
       {
         "type": "checkbox",
